@@ -10,11 +10,20 @@
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preload" as="image" href="assets/sprite-matcha.webp" fetchpriority="high" />
   <link
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap"
     rel="stylesheet"
+    media="print"
+    onload="this.media='all'"
   />
-  <link rel="stylesheet" href="styles.css?v=20" />
+  <noscript>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+  </noscript>
+  <link rel="stylesheet" href="styles.css?v=21" />
 </head>
 <body>
   <div class="coffee-scroll-bg" id="scroll-coffee-bg" aria-hidden="true">
@@ -22,25 +31,31 @@
       <img
         class="coffee-scroll-layer"
         id="coffee-cup-open"
-        src="assets/cup-open.png"
+        src="assets/cup-open.webp"
         alt=""
-        loading="eager"
+        loading="lazy"
+        decoding="async"
+        fetchpriority="low"
       />
       <div class="coffee-splash-clip" id="coffee-splash-clip">
         <img
           class="coffee-scroll-layer"
           id="coffee-splash-layer"
-          src="assets/coffee-splash.png"
+          src="assets/coffee-splash.webp"
           alt=""
-          loading="eager"
+          loading="lazy"
+          decoding="async"
+          fetchpriority="low"
         />
       </div>
       <img
         class="coffee-scroll-layer"
         id="coffee-cup-front"
-        src="assets/cup-front-rim.png"
+        src="assets/cup-front-rim.webp"
         alt=""
-        loading="eager"
+        loading="lazy"
+        decoding="async"
+        fetchpriority="low"
       />
       <canvas
         class="coffee-scroll-layer coffee-fx-canvas"
@@ -216,6 +231,7 @@
                   alt="Iced Matcha Ritual specialty drink with splashes and floating tea leaves"
                   loading="eager"
                   decoding="async"
+                  fetchpriority="high"
                 />
               </div>
             </div>
@@ -273,9 +289,10 @@
         <div class="story-media reveal">
           <div class="image-frame portrait-frame">
             <img
-              src="assets/cafe-interior.jpg"
+              src="assets/cafe-interior.webp"
               alt="Minimalist sunlit interior of Man- Made Cafe with warm oak tables and linen seating"
               loading="lazy"
+              decoding="async"
             />
           </div>
         </div>
@@ -568,9 +585,10 @@
           <figure class="gallery-card gallery-card-wide reveal">
             <div class="image-frame">
               <img
-                src="assets/pastries-spread.jpg"
+                src="assets/pastries-spread.webp"
                 alt="Freshly baked croissants, cardamom buns, pain au chocolat, and iced matcha on linen"
                 loading="lazy"
+                decoding="async"
               />
             </div>
             <figcaption>
@@ -582,9 +600,10 @@
           <figure class="gallery-card reveal">
             <div class="image-frame">
               <img
-                src="assets/hero-latte.jpg"
+                src="assets/hero-latte.webp"
                 alt="Artisan latte with rosetta latte art beside a flaky golden croissant on travertine"
                 loading="lazy"
+                decoding="async"
               />
             </div>
             <figcaption>
@@ -802,6 +821,6 @@
     </div>
   </aside>
 
-  <script src="script.js?v=20"></script>
+  <script src="script.js?v=21" defer></script>
 </body>
 </html>

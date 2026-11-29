@@ -8,7 +8,7 @@ const MENU_ITEMS = [
     price: "₹140",
     badge: null,
     badgeTone: "default",
-    image: "assets/menu-espresso.jpg",
+    image: "assets/menu-espresso.webp",
     description: "Rich double shot pulled fresh from medium-dark roasted Arabica beans."
   },
   {
@@ -20,7 +20,7 @@ const MENU_ITEMS = [
     price: "₹190",
     badge: "House Favorite",
     badgeTone: "default",
-    image: "assets/hero-latte.jpg",
+    image: "assets/hero-latte.webp",
     description: "Double espresso balanced with steamed milk and a thick, velvety microfoam crown."
   },
   {
@@ -32,7 +32,7 @@ const MENU_ITEMS = [
     price: "₹200",
     badge: null,
     badgeTone: "default",
-    image: "assets/hero-latte.jpg",
+    image: "assets/hero-latte.webp",
     description: "Smooth house espresso folded into silky steamed milk — available hot or over ice."
   },
   {
@@ -44,7 +44,7 @@ const MENU_ITEMS = [
     price: "₹160",
     badge: null,
     badgeTone: "default",
-    image: "assets/menu-espresso.jpg",
+    image: "assets/menu-espresso.webp",
     description: "Double shot of espresso lengthened with hot filtered water for a clean, crisp finish."
   },
   {
@@ -56,7 +56,7 @@ const MENU_ITEMS = [
     price: "₹200",
     badge: null,
     badgeTone: "default",
-    image: "assets/hero-latte.jpg",
+    image: "assets/hero-latte.webp",
     description: "18g house espresso pulled over fine, glossy microfoam with rich cocoa notes."
   },
   {
@@ -68,7 +68,7 @@ const MENU_ITEMS = [
     price: "₹220",
     badge: "Seasonal",
     badgeTone: "default",
-    image: "assets/menu-pourover.jpg",
+    image: "assets/menu-pourover.webp",
     description: "Hand-brewed single-origin filter coffee with bright notes of peach, bergamot, and honey."
   },
   {
@@ -80,7 +80,7 @@ const MENU_ITEMS = [
     price: "₹230",
     badge: "House Favorite",
     badgeTone: "default",
-    image: "assets/hero-caramel.jpg",
+    image: "assets/hero-caramel.webp",
     description: "Chilled single-origin espresso shaken with salted caramel, crystal ice, and whipped cream."
   },
   {
@@ -92,7 +92,7 @@ const MENU_ITEMS = [
     price: "₹210",
     badge: null,
     badgeTone: "default",
-    image: "assets/menu-iced-coffee.jpg",
+    image: "assets/menu-iced-coffee.webp",
     description: "18-hour slow-steeped coffee served over ice — smooth, crisp, and naturally sweet."
   },
   {
@@ -104,7 +104,7 @@ const MENU_ITEMS = [
     price: "₹240",
     badge: "Signature",
     badgeTone: "default",
-    image: "assets/hero-latte.jpg",
+    image: "assets/hero-latte.webp",
     description: "Melted dark chocolate whisked into double espresso with roasted hazelnut and steamed milk."
   },
   {
@@ -116,7 +116,7 @@ const MENU_ITEMS = [
     price: "₹250",
     badge: "Plant-Based",
     badgeTone: "sage",
-    image: "assets/hero-matcha.jpg",
+    image: "assets/hero-matcha.webp",
     description: "First-harvest Kyoto matcha hand-whisked over ice with oat milk and soft cream foam."
   },
   {
@@ -128,7 +128,7 @@ const MENU_ITEMS = [
     price: "₹240",
     badge: "Seasonal",
     badgeTone: "default",
-    image: "assets/hero-berry.jpg",
+    image: "assets/hero-berry.webp",
     description: "Wild blueberry and lavender cream reduction swirled with chilled milk and whipped foam."
   },
   {
@@ -140,7 +140,7 @@ const MENU_ITEMS = [
     price: "₹220",
     badge: "Refreshing",
     badgeTone: "sage",
-    image: "assets/hero-citrus.jpg",
+    image: "assets/hero-citrus.webp",
     description: "Bright golden mango and yuzu citrus layered over crisp cold brew tonic and mint."
   },
   {
@@ -152,7 +152,7 @@ const MENU_ITEMS = [
     price: "₹150",
     badge: "House Favorite",
     badgeTone: "default",
-    image: "assets/menu-pourover.jpg",
+    image: "assets/menu-pourover.webp",
     description: "Assam black tea simmered with crushed green cardamom, ginger, and cinnamon."
   },
   {
@@ -164,7 +164,7 @@ const MENU_ITEMS = [
     price: "₹170",
     badge: "Light & Floral",
     badgeTone: "sage",
-    image: "assets/menu-pourover.jpg",
+    image: "assets/menu-pourover.webp",
     description: "Whole-leaf Himalayan spring harvest brewed loose-leaf in a glass pot."
   },
   {
@@ -176,7 +176,7 @@ const MENU_ITEMS = [
     price: "₹180",
     badge: "Baked Fresh",
     badgeTone: "default",
-    image: "assets/hero-latte.jpg",
+    image: "assets/hero-latte.webp",
     description: "Flaky, golden pastry laminated with cultured butter and crisp caramelized layers."
   },
   {
@@ -188,7 +188,7 @@ const MENU_ITEMS = [
     price: "₹210",
     badge: "House Favorite",
     badgeTone: "default",
-    image: "assets/pastries-spread.jpg",
+    image: "assets/pastries-spread.webp",
     description: "Warm, flaky croissant pastry folded around two batons of rich dark chocolate."
   },
   {
@@ -200,7 +200,7 @@ const MENU_ITEMS = [
     price: "₹230",
     badge: "Signature",
     badgeTone: "default",
-    image: "assets/pastries-spread.jpg",
+    image: "assets/pastries-spread.webp",
     description: "Twice-baked butter croissant filled with almond frangipane and topped with toasted almonds."
   },
   {
@@ -212,7 +212,7 @@ const MENU_ITEMS = [
     price: "₹190",
     badge: null,
     badgeTone: "default",
-    image: "assets/pastries-spread.jpg",
+    image: "assets/pastries-spread.webp",
     description: "Soft swirled brioche spiced with Ceylon cinnamon and finished with vanilla glaze."
   },
   {
@@ -224,7 +224,7 @@ const MENU_ITEMS = [
     price: "₹170",
     badge: null,
     badgeTone: "default",
-    image: "assets/pastries-spread.jpg",
+    image: "assets/pastries-spread.webp",
     description: "Tender bakery muffin studded with blueberries and topped with brown-sugar crumble."
   },
   {
@@ -236,7 +236,7 @@ const MENU_ITEMS = [
     price: "₹290",
     badge: "Vegetarian",
     badgeTone: "sage",
-    image: "assets/menu-avocado-toast.jpg",
+    image: "assets/menu-avocado-toast.webp",
     description: "Smashed avocado with chilli flakes, lemon, and toasted seeds on country sourdough."
   },
   {
@@ -248,7 +248,7 @@ const MENU_ITEMS = [
     price: "₹310",
     badge: "House Favorite",
     badgeTone: "default",
-    image: "assets/menu-sandwich.jpg",
+    image: "assets/menu-sandwich.webp",
     description: "Fresh basil pesto, melted mozzarella, and roasted tomatoes pressed on warm focaccia."
   },
   {
@@ -260,7 +260,7 @@ const MENU_ITEMS = [
     price: "₹280",
     badge: null,
     badgeTone: "default",
-    image: "assets/menu-sandwich.jpg",
+    image: "assets/menu-sandwich.webp",
     description: "Three-layered toasted sourdough with herb mayo, crisp greens, aged cheddar, and cucumber."
   },
   {
@@ -272,7 +272,7 @@ const MENU_ITEMS = [
     price: "₹290",
     badge: null,
     badgeTone: "default",
-    image: "assets/hero-latte.jpg",
+    image: "assets/hero-latte.webp",
     description: "Soft-scrambled herb eggs and melted cheddar tucked inside a warm butter croissant."
   }
 ];
@@ -439,7 +439,7 @@ function renderMenu() {
           ${cartControl}
         </div>
         <div class="menu-item-preview" aria-hidden="true">
-          <img src="${item.image}" alt="${item.name}" loading="eager" />
+          <img data-preview-src="${item.image}" alt="${item.name}" decoding="async" />
           <span class="menu-item-preview-caption">${item.name}</span>
         </div>
       </article>
@@ -496,6 +496,22 @@ function initMenuFilters(cartApi) {
   }
 
   if (grid) {
+    const hydratePreview = (card) => {
+      if (!card) return;
+      const previewImg = card.querySelector("img[data-preview-src]");
+      if (previewImg && !previewImg.getAttribute("src")) {
+        previewImg.src = previewImg.dataset.previewSrc;
+      }
+    };
+
+    grid.addEventListener("pointerover", (event) => {
+      hydratePreview(event.target.closest(".menu-item"));
+    });
+
+    grid.addEventListener("focusin", (event) => {
+      hydratePreview(event.target.closest(".menu-item"));
+    });
+
     grid.addEventListener("click", (event) => {
       const addBtn = event.target.closest("[data-add-id]");
       if (addBtn) {
@@ -520,6 +536,7 @@ function initMenuFilters(cartApi) {
 
       const card = event.target.closest(".menu-item");
       if (!card) return;
+      hydratePreview(card);
       const wasOpen = card.classList.contains("is-preview-open");
       grid.querySelectorAll(".menu-item.is-preview-open").forEach((el) => {
         el.classList.remove("is-preview-open");
@@ -1561,12 +1578,19 @@ function initFlavorShowcase(cartApi) {
   const stageParallaxWraps = stageSlides.map((s) => s.querySelector(".flavor-parallax-wrap"));
   const stageImgs = stageSlides.map((s) => s.querySelector("img"));
 
-  // Pre-decode sprites so GPU compositor layers stay warm from frame 1
-  stageImgs.forEach((img) => {
-    if (img && typeof img.decode === "function") {
-      img.decode().catch(() => {});
-    }
-  });
+  // Warm-decode neighbor hero sprites gently after initial paint
+  const warmDecodeNeighbors = () => {
+    stageImgs.forEach((img) => {
+      if (img && typeof img.decode === "function") {
+        img.decode().catch(() => {});
+      }
+    });
+  };
+  if (typeof window.requestIdleCallback === "function") {
+    window.requestIdleCallback(warmDecodeNeighbors, { timeout: 600 });
+  } else {
+    window.setTimeout(warmDecodeNeighbors, 120);
+  }
 
   // Populate bottom thumbnail switcher dock using crisp WebP thumbs
   thumbsEl.innerHTML = FLAVOR_SLIDES.map(
@@ -2272,6 +2296,9 @@ function initCoffeeScrollBackground() {
 
   function renderFrame(p, visibility) {
     bgWrap.style.opacity = visibility.toFixed(3);
+    if (visibility <= 0.005) {
+      return;
+    }
 
     const spRaw = clamp((p - 0.1) / 0.72, 0, 1);
     const sp = easeOutCubic(spRaw);

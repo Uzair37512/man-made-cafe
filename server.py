@@ -7,7 +7,9 @@ to both guests and the cafe owner via Gmail SMTP when SMTP_APP_PASSWORD is set.
 
 from __future__ import annotations
 
+import gzip
 import json
+import mimetypes
 import os
 import smtplib
 from email.message import EmailMessage
@@ -16,6 +18,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import posixpath
 from urllib.parse import unquote, urlparse
+
+mimetypes.add_type("image/webp", ".webp")
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("DATA_DIR", str(BASE_DIR)))
@@ -184,16 +188,33 @@ class CafeHandler(SimpleHTTPRequestHandler):
         super().__init__(*args, directory=str(BASE_DIR), **kwargs)
 
     def end_headers(self) -> None:
-        self.send_header("Cache-Control", "no-store, must-revalidate")
+        parsed_path = urlparse(self.path).path
+        if parsed_path.startswith("/assets/"):
+            self.send_header("Cache-Control", "public, max-age=604800, immutable")
+        elif parsed_path in ("/styles.css", "/script.js"):
+            self.send_header("Cache-Control", "public, max-age=86400")
+        else:
+            self.send_header("Cache-Control", "no-cache, must-revalidate")
         super().end_headers()
+
+    def _send_bytes(self, status: int, content_type: str, raw: bytes, cache_control: str = "no-cache, must-revalidate") -> None:
+        accept_enc = self.headers.get("Accept-Encoding", "")
+        use_gzip = "gzip" in accept_enc.lower() and len(raw) >= 256
+        payload = gzip.compress(raw, compresslevel=6) if use_gzip else raw
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Cache-Control", cache_control)
+        if use_gzip:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
+        self.send_header("Content-Length", str(len(payload)))
+        HTTPStatus(status)
+        super().end_headers()
+        self.wfile.write(payload)
 
     def _send_json(self, status: int, payload: dict | list) -> None:
         raw = json.dumps(payload).encode("utf-8")
-        self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(raw)))
-        self.end_headers()
-        self.wfile.write(raw)
+        self._send_bytes(status, "application/json; charset=utf-8", raw)
 
     def _read_json(self) -> dict | None:
         length = int(self.headers.get("Content-Length", "0"))
@@ -217,6 +238,20 @@ class CafeHandler(SimpleHTTPRequestHandler):
         if not is_allowed_static_path(parsed.path):
             self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
             return
+
+        gzip_map = {
+            "/": ("index.html", "text/html; charset=utf-8", "no-cache, must-revalidate"),
+            "/index.html": ("index.html", "text/html; charset=utf-8", "no-cache, must-revalidate"),
+            "/styles.css": ("styles.css", "text/css; charset=utf-8", "public, max-age=86400"),
+            "/script.js": ("script.js", "application/javascript; charset=utf-8", "public, max-age=86400"),
+        }
+        if parsed.path in gzip_map:
+            fname, ctype, cache_ctl = gzip_map[parsed.path]
+            fpath = BASE_DIR / fname
+            if fpath.is_file():
+                self._send_bytes(HTTPStatus.OK, ctype, fpath.read_bytes(), cache_ctl)
+                return
+
         super().do_GET()
 
     def do_POST(self) -> None:
