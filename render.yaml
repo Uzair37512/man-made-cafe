@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: man-made-cafe
+    runtime: python
+    plan: free
+    buildCommand: ""
+    startCommand: python server.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: SMTP_USER
+        value: mduzairkhan07860@gmail.com
+      - key: SMTP_APP_PASSWORD
+        sync: false

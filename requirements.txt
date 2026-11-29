@@ -1,0 +1,1 @@
+# Man- Made Cafe uses Python's standard library only (no third-party packages required).

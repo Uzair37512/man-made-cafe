@@ -1,0 +1,337 @@
+"""Lightweight static + reservation & order API server for Man- Made Cafe.
+
+Stores reservations in reservations.json and pickup orders in orders.json,
+loads optional SMTP credentials from .env, and sends confirmation emails
+to both guests and the cafe owner via Gmail SMTP when SMTP_APP_PASSWORD is set.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import smtplib
+from email.message import EmailMessage
+from http import HTTPStatus
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+import posixpath
+from urllib.parse import unquote, urlparse
+
+BASE_DIR = Path(__file__).resolve().parent
+DATA_DIR = Path(os.environ.get("DATA_DIR", str(BASE_DIR)))
+RESERVATIONS_FILE = DATA_DIR / "reservations.json"
+ORDERS_FILE = DATA_DIR / "orders.json"
+ENV_FILE = BASE_DIR / ".env"
+OWNER_EMAIL = "mduzairkhan07860@gmail.com"
+
+
+def load_dotenv(path: Path = ENV_FILE) -> None:
+    """Load simple KEY=VALUE pairs from .env without overriding process env vars."""
+    if not path.exists():
+        return
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
+
+
+load_dotenv()
+HOST = os.environ.get("HOST", "0.0.0.0")
+PORT = int(os.environ.get("PORT", "8090"))
+PUBLIC_STATIC_PATHS = {"/", "/index.html", "/styles.css", "/script.js"}
+
+
+def is_allowed_static_path(url_path: str) -> bool:
+    raw = unquote(url_path)
+    if "\\" in raw:
+        return False
+    normalized = posixpath.normpath(raw) if raw != "/" else "/"
+    if normalized in PUBLIC_STATIC_PATHS:
+        return True
+    if not normalized.startswith("/assets/"):
+        return False
+    parts = [p for p in normalized.split("/") if p]
+    if any(part.startswith(".") or part == ".." for part in parts):
+        return False
+    return normalized.lower().endswith((".jpg", ".jpeg", ".png", ".webp", ".svg", ".ico"))
+
+
+def load_json_list(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except Exception:
+        return []
+
+
+def save_json_list(path: Path, items: list[dict]) -> None:
+    path.write_text(json.dumps(items, indent=2), encoding="utf-8")
+
+
+def send_email_pair(
+    *,
+    owner_subject: str,
+    owner_body: str,
+    guest_email: str,
+    guest_subject: str,
+    guest_body: str,
+) -> tuple[bool, str]:
+    """Send owner notification and guest confirmation via Gmail SMTP if configured."""
+    load_dotenv()
+    smtp_user = os.environ.get("SMTP_USER", OWNER_EMAIL).strip() or OWNER_EMAIL
+    smtp_password = os.environ.get("SMTP_APP_PASSWORD", "").strip()
+    if not smtp_password or smtp_password == "your-16-char-app-password":
+        return False, "smtp_not_configured"
+
+    owner_msg = EmailMessage()
+    owner_msg["Subject"] = owner_subject
+    owner_msg["From"] = smtp_user
+    owner_msg["To"] = OWNER_EMAIL
+    owner_msg["Reply-To"] = guest_email
+    owner_msg.set_content(owner_body)
+
+    guest_msg = EmailMessage()
+    guest_msg["Subject"] = guest_subject
+    guest_msg["From"] = smtp_user
+    guest_msg["To"] = guest_email
+    guest_msg["Reply-To"] = OWNER_EMAIL
+    guest_msg.set_content(guest_body)
+
+    try:
+        with smtplib.SMTP("smtp.gmail.com", 587, timeout=15) as server:
+            server.starttls()
+            server.login(smtp_user, smtp_password)
+            server.send_message(owner_msg)
+            server.send_message(guest_msg)
+        return True, "sent_via_smtp"
+    except Exception as exc:
+        return False, f"smtp_error: {exc}"
+
+
+def send_reservation_emails(booking: dict) -> tuple[bool, str]:
+    ref = booking["id"]
+    details_block = (
+        f"Reservation Reference: {ref}\n"
+        f"Guest Name: {booking['name']}\n"
+        f"Guest Email: {booking['email']}\n"
+        f"Phone Number: {booking['phone']}\n"
+        f"Table: {booking['tableLabel']} ({booking['tableId']})\n"
+        f"Date: {booking['date']}\n"
+        f"Time Slot: {booking['time']}\n"
+        f"Guests: {booking['guests']}\n"
+        f"Quiet Mode: {'Yes' if booking.get('quietMode') else 'No'}\n"
+        f"Notes: {booking.get('notes') or 'None'}\n"
+    )
+    return send_email_pair(
+        owner_subject=f"New Table Reservation: {booking['tableLabel']} — {booking['name']}",
+        owner_body=(
+            f"A new reservation has been made at Man- Made Cafe.\n\n{details_block}\n"
+            "Location: Near UPES, Bidholi, via Premnagar\n"
+        ),
+        guest_email=booking["email"],
+        guest_subject=f"Reservation Confirmed ({ref}) — Man- Made Cafe",
+        guest_body=(
+            f"Hi {booking['name']},\n\n"
+            "Your table reservation at Man- Made Cafe is confirmed!\n\n"
+            f"{details_block}\n"
+            "Address: Near UPES, Bidholi, via Premnagar\n"
+            "We look forward to hosting you.\n\n"
+            "— Man- Made Cafe\n"
+        ),
+    )
+
+
+def send_order_emails(order: dict) -> tuple[bool, str]:
+    ref = order["id"]
+    items_text = "\n".join(f"  - {line}" for line in order["items"])
+    details_block = (
+        f"Order Reference: {ref}\n"
+        f"Customer Name: {order['name']}\n"
+        f"Confirmation Email: {order['email']}\n"
+        f"Phone Number: {order['phone']}\n"
+        f"Payment Option: {order.get('paymentMethod', 'Pay at Café')}\n"
+        f"Items:\n{items_text}\n"
+        f"Total: ₹{order['total']}\n"
+        f"Notes: {order.get('notes') or 'None'}\n"
+    )
+    return send_email_pair(
+        owner_subject=f"New Cafe Order ({ref}): ₹{order['total']} — {order['name']}",
+        owner_body=(
+            f"A new pickup order has been placed at Man- Made Cafe.\n\n{details_block}\n"
+            "Location: Near UPES, Bidholi, via Premnagar\n"
+        ),
+        guest_email=order["email"],
+        guest_subject=f"Order Confirmed ({ref}) — Man- Made Cafe",
+        guest_body=(
+            f"Hi {order['name']},\n\n"
+            "Thank you for ordering from Man- Made Cafe! Here are your order details:\n\n"
+            f"{details_block}\n"
+            "Pickup Location: Near UPES, Bidholi, via Premnagar\n\n"
+            "— Man- Made Cafe\n"
+        ),
+    )
+
+
+class CafeHandler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(BASE_DIR), **kwargs)
+
+    def end_headers(self) -> None:
+        self.send_header("Cache-Control", "no-store, must-revalidate")
+        super().end_headers()
+
+    def _send_json(self, status: int, payload: dict | list) -> None:
+        raw = json.dumps(payload).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+    def _read_json(self) -> dict | None:
+        length = int(self.headers.get("Content-Length", "0"))
+        try:
+            data = json.loads(self.rfile.read(length).decode("utf-8"))
+            return data if isinstance(data, dict) else None
+        except Exception:
+            return None
+
+    def do_GET(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path == "/healthz":
+            self._send_json(HTTPStatus.OK, {"status": "ok"})
+            return
+        if parsed.path == "/api/reservations":
+            self._send_json(HTTPStatus.OK, load_json_list(RESERVATIONS_FILE))
+            return
+        if parsed.path == "/api/orders":
+            self._send_json(HTTPStatus.OK, load_json_list(ORDERS_FILE))
+            return
+        if not is_allowed_static_path(parsed.path):
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+            return
+        super().do_GET()
+
+    def do_POST(self) -> None:
+        parsed = urlparse(self.path)
+        body = self._read_json()
+        if body is None:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid JSON body"})
+            return
+
+        if parsed.path == "/api/reservations":
+            self._handle_create_reservation(body)
+            return
+        if parsed.path == "/api/orders":
+            self._handle_create_order(body)
+            return
+
+        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+
+    def _handle_create_reservation(self, body: dict) -> None:
+        required = ("name", "email", "phone", "date", "time", "guests", "tableId", "tableLabel")
+        if any(not str(body.get(field, "")).strip() for field in required):
+            self._send_json(
+                HTTPStatus.BAD_REQUEST,
+                {"error": "Name, confirmation email, phone number, date, time, and table are all required."},
+            )
+            return
+
+        reservations = load_json_list(RESERVATIONS_FILE)
+        if any(
+            r.get("date") == body["date"]
+            and r.get("time") == body["time"]
+            and r.get("tableId") == body["tableId"]
+            for r in reservations
+        ):
+            self._send_json(
+                HTTPStatus.CONFLICT,
+                {"error": "This table is already reserved for the chosen date and time."},
+            )
+            return
+
+        booking = {
+            "id": str(body.get("id") or ""),
+            "name": str(body["name"]).strip(),
+            "email": str(body["email"]).strip(),
+            "phone": str(body["phone"]).strip(),
+            "date": str(body["date"]).strip(),
+            "time": str(body["time"]).strip(),
+            "guests": str(body["guests"]).strip(),
+            "tableId": str(body["tableId"]).strip(),
+            "tableLabel": str(body["tableLabel"]).strip(),
+            "quietMode": bool(body.get("quietMode", False)),
+            "notes": str(body.get("notes", "")).strip(),
+        }
+        reservations.append(booking)
+        save_json_list(RESERVATIONS_FILE, reservations)
+
+        email_sent, email_status = send_reservation_emails(booking)
+        self._send_json(
+            HTTPStatus.CREATED,
+            {
+                "booking": booking,
+                "emailSent": email_sent,
+                "emailStatus": email_status,
+            },
+        )
+
+    def _handle_create_order(self, body: dict) -> None:
+        required = ("name", "email", "phone")
+        items = body.get("items")
+        if any(not str(body.get(field, "")).strip() for field in required) or not isinstance(items, list) or not items:
+            self._send_json(
+                HTTPStatus.BAD_REQUEST,
+                {"error": "Name, phone number, confirmation email, and at least one item are required."},
+            )
+            return
+
+        order = {
+            "id": str(body.get("id") or ""),
+            "name": str(body["name"]).strip(),
+            "email": str(body["email"]).strip(),
+            "phone": str(body["phone"]).strip(),
+            "paymentMethod": str(body.get("paymentMethod") or "Pay at Café").strip(),
+            "items": [str(line) for line in items],
+            "total": int(body.get("total", 0)),
+            "notes": str(body.get("notes", "")).strip(),
+        }
+        orders = load_json_list(ORDERS_FILE)
+        orders.append(order)
+        save_json_list(ORDERS_FILE, orders)
+
+        email_sent, email_status = send_order_emails(order)
+        self._send_json(
+            HTTPStatus.CREATED,
+            {
+                "order": order,
+                "emailSent": email_sent,
+                "emailStatus": email_status,
+            },
+        )
+
+    def do_DELETE(self) -> None:
+        parsed = urlparse(self.path)
+        if not parsed.path.startswith("/api/reservations/"):
+            self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+            return
+
+        target_id = parsed.path.removeprefix("/api/reservations/").strip()
+        reservations = load_json_list(RESERVATIONS_FILE)
+        filtered = [r for r in reservations if r.get("id") != target_id]
+        save_json_list(RESERVATIONS_FILE, filtered)
+        self._send_json(HTTPStatus.OK, {"deleted": target_id, "remaining": len(filtered)})
+
+
+if __name__ == "__main__":
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    httpd = ThreadingHTTPServer((HOST, PORT), CafeHandler)
+    print(f"Man- Made Cafe server running on http://{HOST}:{PORT}/")
+    httpd.serve_forever()

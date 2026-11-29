@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Man- Made Cafe — Coffee, Croissants &amp; Bakery</title>
+  <meta
+    name="description"
+    content="Man- Made Cafe is a cozy specialty coffee shop and bakery near UPES, Bidholi, via Premnagar serving handcrafted espresso, warm croissants, and café bites."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css?v=18" />
+</head>
+<body>
+  <div class="coffee-scroll-bg" id="scroll-coffee-bg" aria-hidden="true">
+    <div class="coffee-scroll-stage" id="coffee-cup-stage">
+      <img
+        class="coffee-scroll-layer"
+        id="coffee-cup-open"
+        src="assets/cup-open.png"
+        alt=""
+        loading="eager"
+      />
+      <div class="coffee-splash-clip" id="coffee-splash-clip">
+        <img
+          class="coffee-scroll-layer"
+          id="coffee-splash-layer"
+          src="assets/coffee-splash.png"
+          alt=""
+          loading="eager"
+        />
+      </div>
+      <img
+        class="coffee-scroll-layer"
+        id="coffee-cup-front"
+        src="assets/cup-front-rim.png"
+        alt=""
+        loading="eager"
+      />
+      <canvas
+        class="coffee-scroll-layer coffee-fx-canvas"
+        id="coffee-fx-canvas"
+        width="1024"
+        height="1024"
+      ></canvas>
+    </div>
+  </div>
+
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Man- Made Cafe home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.25" />
+            <path d="M8.5 13.5C8.5 10.5 10.5 8 15 7.5C14.5 12 12 14.5 8.5 13.5Z" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" />
+            <path d="M8.5 13.5L7 16.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+          </svg>
+        </span>
+        <span class="brand-name">Man- Made Cafe</span>
+      </a>
+
+      <nav class="desktop-nav" aria-label="Primary navigation">
+        <a href="#story">Our Story</a>
+        <a href="#menu">Menu</a>
+        <a href="#reserve">Reservations</a>
+        <button type="button" class="nav-quiet-tab" id="quiet-mode-nav" aria-pressed="false">
+          Quiet Mode
+        </button>
+        <a href="#atmosphere">Atmosphere</a>
+        <a href="#visit">Visit</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline btn-sm cart-trigger" id="cart-open-btn" aria-label="Open order cart">
+          Cart <span class="cart-count-badge" id="header-cart-count">0</span>
+        </button>
+        <a href="#reserve" class="btn btn-outline btn-sm">Reserve a Table</a>
+        <button
+          class="menu-toggle"
+          type="button"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <nav class="mobile-nav" aria-label="Mobile navigation">
+        <a href="#story">Our Story</a>
+        <a href="#menu">Menu</a>
+        <a href="#reserve">Reservations</a>
+        <button type="button" class="nav-quiet-tab nav-quiet-tab-mobile" id="quiet-mode-mobile" aria-pressed="false">
+          Quiet Mode
+        </button>
+        <a href="#atmosphere">Atmosphere</a>
+        <a href="#visit">Visit &amp; Hours</a>
+        <button type="button" class="btn btn-outline" id="mobile-cart-btn">
+          Order Cart (<span id="mobile-cart-count">0</span>)
+        </button>
+        <a href="#reserve" class="btn btn-primary">Reserve a Table</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="quiet-banner" id="quiet-mode-banner" role="status" hidden>
+    <div class="container quiet-banner-inner">
+      <div class="quiet-banner-copy">
+        <span class="quiet-dot" aria-hidden="true"></span>
+        <p>
+          <strong>Quiet Mode Active</strong> — Distraction-free study palette enabled.
+          Silent tables include power outlets, high-speed Wi-Fi, and low-volume acoustics.
+        </p>
+      </div>
+      <div class="quiet-banner-actions">
+        <a href="#reserve" class="btn btn-outline btn-sm">Book Quiet Table</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="quiet-mode-exit">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <main id="main-content">
+    <!-- Interactive Flavor Showcase Hero -->
+    <section
+      class="flavor-hero"
+      id="flavor-hero"
+      data-flavor="matcha"
+      aria-label="Signature beverage showcase"
+    >
+      <!-- Continuous Parallax Watermark Ribbon -->
+      <div class="flavor-watermark-viewport" aria-hidden="true">
+        <div class="flavor-watermark-track" id="flavor-watermark-track">
+          <span class="flavor-watermark-word">MATCHA</span>
+          <span class="flavor-watermark-word">CARAMEL</span>
+          <span class="flavor-watermark-word">BERRY</span>
+          <span class="flavor-watermark-word">CITRUS</span>
+        </div>
+      </div>
+
+      <!-- Depth-of-Field Foreground Botanical Garnishes -->
+      <div class="flavor-botanicals" id="flavor-botanicals" aria-hidden="true">
+        <span class="botanical botanical-bl"></span>
+        <span class="botanical botanical-tr"></span>
+        <span class="botanical botanical-tl"></span>
+        <span class="botanical botanical-br"></span>
+      </div>
+
+      <div class="container flavor-hero-inner">
+        <div class="flavor-info" id="flavor-info">
+          <p class="flavor-eyebrow" id="flavor-eyebrow">ICED CEREMONIAL MATCHA</p>
+          <h1 class="flavor-title" id="flavor-title">Matcha Ritual</h1>
+          <p class="flavor-tagline" id="flavor-tagline">FIND YOUR GREEN MOMENT.</p>
+          <p class="flavor-desc" id="flavor-desc">
+            First-harvest Kyoto ceremonial matcha whisked over ice with silky oat milk,
+            soft vanilla cream foam, and crushed cardamom.
+          </p>
+
+          <div class="flavor-meta-row">
+            <span class="flavor-price" id="flavor-price">₹250</span>
+            <div class="flavor-tags" id="flavor-tags">
+              <span>Uji Matcha</span>
+              <span>Oat Milk</span>
+              <span>Soft Cream Cap</span>
+            </div>
+          </div>
+
+          <div class="flavor-cta">
+            <button type="button" class="btn btn-flavor-primary" id="flavor-add-btn">
+              + Add to Order
+            </button>
+            <a href="#menu" class="btn btn-flavor-ghost">Explore Full Menu</a>
+          </div>
+          <p class="flavor-location-note">
+            Man- Made Cafe · Near UPES, Bidholi, via Premnagar · Open 8 AM – 9 PM
+          </p>
+        </div>
+
+        <div class="flavor-visual-stage" id="flavor-visual-stage">
+          <div class="flavor-stage-glow" aria-hidden="true"></div>
+          <div class="flavor-ambient-particles" aria-hidden="true">
+            <span class="fp fp-1"></span>
+            <span class="fp fp-2"></span>
+            <span class="fp fp-3"></span>
+            <span class="fp fp-4"></span>
+            <span class="fp fp-5"></span>
+          </div>
+          <div class="flavor-stage-track" id="flavor-stage-track">
+            <!-- Continuous multi-slide track populated by script.js -->
+            <div class="flavor-stage-slide is-active" data-slide-idx="0">
+              <img
+                class="flavor-hero-img"
+                id="flavor-hero-img"
+                src="assets/sprite-matcha.png"
+                alt="Iced Matcha Ritual specialty drink with splashes and floating tea leaves"
+                loading="eager"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container flavor-dock-wrap">
+        <div class="flavor-dock" role="region" aria-label="Choose beverage flavour">
+          <button
+            type="button"
+            class="flavor-arrow"
+            id="flavor-prev"
+            aria-label="Previous beverage flavour"
+          >
+            ←
+          </button>
+
+          <div class="flavor-thumbs" id="flavor-thumbs" role="tablist" aria-label="Beverage flavours">
+            <!-- Populated by script.js -->
+          </div>
+
+          <button
+            type="button"
+            class="flavor-arrow"
+            id="flavor-next"
+            aria-label="Next beverage flavour"
+          >
+            →
+          </button>
+        </div>
+        <p class="flavor-swipe-hint">Swipe left/right to unlock next flavour · ← → keys</p>
+      </div>
+    </section>
+
+    <!-- Bold Kinetic Marquee Strip (Inspired by Reference Video) -->
+    <div class="flavor-marquee" id="flavor-marquee" aria-hidden="true">
+      <div class="flavor-marquee-track">
+        <span class="marquee-word">MATCHA</span><span class="marquee-star">✦</span>
+        <span class="marquee-word is-outline">CARAMEL</span><span class="marquee-star">✦</span>
+        <span class="marquee-word">BERRY DREAM</span><span class="marquee-star">✦</span>
+        <span class="marquee-word is-outline">CITRUS ESCAPE</span><span class="marquee-star">✦</span>
+        <span class="marquee-word">MAN- MADE CAFE</span><span class="marquee-star">✦</span>
+        <span class="marquee-word">MATCHA</span><span class="marquee-star">✦</span>
+        <span class="marquee-word is-outline">CARAMEL</span><span class="marquee-star">✦</span>
+        <span class="marquee-word">BERRY DREAM</span><span class="marquee-star">✦</span>
+        <span class="marquee-word is-outline">CITRUS ESCAPE</span><span class="marquee-star">✦</span>
+        <span class="marquee-word">MAN- MADE CAFE</span><span class="marquee-star">✦</span>
+      </div>
+    </div>
+
+    <!-- Story & Philosophy -->
+    <section class="section story-section" id="story">
+      <div class="container story-grid">
+        <div class="story-media reveal">
+          <div class="image-frame portrait-frame">
+            <img
+              src="assets/cafe-interior.jpg"
+              alt="Minimalist sunlit interior of Man- Made Cafe with warm oak tables and linen seating"
+              loading="lazy"
+            />
+          </div>
+        </div>
+
+        <div class="story-content reveal">
+          <p class="eyebrow">Our Philosophy</p>
+          <h2>A quiet ritual built around seasonal craft.</h2>
+          <p class="body-large">
+            At Man- Made Cafe, coffee and baking move at an intentional pace. We partner
+            directly with micro-lot farms, roast weekly in small batches, and bake
+            fresh butter croissants, cinnamon rolls, and artisan loaves every morning.
+          </p>
+          <p class="body-muted">
+            Whether you stop in for a morning cortado at the bar or linger over a
+            pot of roasted oolong in the courtyard, every detail is designed to feel
+            warm, unhurried, and restorative.
+          </p>
+
+          <div class="pillars">
+            <article class="pillar">
+              <span class="pillar-num">01</span>
+              <h3>Direct-Trade Roasts</h3>
+              <p>Light-to-medium profiles roasted weekly to preserve origin clarity and sweetness.</p>
+            </article>
+            <article class="pillar">
+              <span class="pillar-num">02</span>
+              <h3>72-Hour Lamination</h3>
+              <p>Organic stone-ground flour and cultured butter baked fresh throughout the morning.</p>
+            </article>
+            <article class="pillar">
+              <span class="pillar-num">03</span>
+              <h3>House Botanicals</h3>
+              <p>Seasonal syrups steeped from whole cardamom pods, toasted barley, and Meyer lemon.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Curated Menu -->
+    <section class="section menu-section" id="menu">
+      <div class="container">
+        <div class="section-header menu-section-header reveal">
+          <div>
+            <p class="eyebrow">Signature &amp; Daily Offerings</p>
+            <h2 class="menu-poster-title"><span>The</span> Menu</h2>
+          </div>
+          <p class="section-subtitle">
+            Oat, almond, and organic grass-fed milk are always available at no additional charge.
+          </p>
+        </div>
+
+        <div class="signature-cards-strip reveal" id="signature-cards-strip" aria-label="Signature beverage highlights">
+          <!-- Populated by script.js -->
+        </div>
+
+        <div class="menu-controls-row reveal">
+          <div class="menu-controls" role="tablist" aria-label="Menu categories">
+            <button class="filter-pill is-active" type="button" role="tab" aria-selected="true" data-category="all">
+              All Offerings
+            </button>
+            <button class="filter-pill" type="button" role="tab" aria-selected="false" data-category="espresso">
+              Espresso &amp; Brews
+            </button>
+            <button class="filter-pill" type="button" role="tab" aria-selected="false" data-category="signature">
+              Signature Drinks
+            </button>
+            <button class="filter-pill" type="button" role="tab" aria-selected="false" data-category="pastry">
+              Croissants &amp; Bakery
+            </button>
+            <button class="filter-pill" type="button" role="tab" aria-selected="false" data-category="plates">
+              Café Bites
+            </button>
+          </div>
+          <div class="menu-side-tabs" aria-label="Cafe modes and booking">
+            <a href="#reserve" class="filter-pill filter-pill-link">Reservations</a>
+            <button class="filter-pill filter-pill-quiet" type="button" id="quiet-mode-menu-tab" aria-pressed="false">
+              Quiet Mode
+            </button>
+          </div>
+        </div>
+
+        <div class="menu-workspace">
+          <div class="menu-grid" id="menu-grid" aria-live="polite">
+            <!-- Populated by script.js -->
+          </div>
+
+          <aside class="menu-sorter-bar" aria-label="Sort and filter menu">
+            <div class="sorter-group">
+              <p class="sorter-label">Sort by Type</p>
+              <div class="sorter-pills" id="menu-type-pills" role="group" aria-label="Filter by drink or food type">
+                <button type="button" class="sorter-pill is-active" data-type="all">All Items</button>
+                <button type="button" class="sorter-pill" data-type="coffee">Coffee</button>
+                <button type="button" class="sorter-pill" data-type="tea">Tea &amp; Matcha</button>
+                <button type="button" class="sorter-pill" data-type="pastry">Croissants &amp; Bakery</button>
+                <button type="button" class="sorter-pill" data-type="bites">Café Bites</button>
+              </div>
+            </div>
+
+            <div class="sorter-group">
+              <label class="sorter-label" for="menu-sort-select">Sort Order</label>
+              <select id="menu-sort-select" class="sorter-select">
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+                <option value="name-asc">Name: A to Z</option>
+              </select>
+            </div>
+
+            <div class="sorter-cart-box">
+              <p class="sorter-label">Order Cart</p>
+              <p class="sorter-cart-summary" id="sorter-cart-summary">0 items · ₹0</p>
+              <button type="button" class="btn btn-primary btn-sm btn-full" id="sorter-open-cart">
+                View Cart
+              </button>
+            </div>
+          </aside>
+        </div>
+
+        <div class="tasting-banner reveal">
+          <div class="tasting-copy">
+            <span class="eyebrow">Weekend Tasting Bar</span>
+            <h3>Coffee &amp; Croissant Pairing Flight</h3>
+            <p>
+              Every Saturday &amp; Sunday from 9 AM to 1 PM, enjoy a freshly pulled espresso
+              and pour-over pairing served alongside a warm butter croissant.
+            </p>
+          </div>
+          <div class="tasting-action">
+            <span class="tasting-price">₹450 per guest</span>
+            <a href="#reserve" class="btn btn-outline">Book Weekend Tasting</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table Reservations & Quiet Mode -->
+    <section class="section reserve-section" id="reserve">
+      <div class="container reserve-grid">
+        <div class="reserve-sidebar reveal">
+          <p class="eyebrow">Table Reservations</p>
+          <h2>Lock in your table, zero double-booking.</h2>
+          <p class="body-muted">
+            Select a date, time slot, and specific table. Once a table is reserved for a
+            date and time, it is automatically blocked so no overlapping reservations can
+            be made for that slot.
+          </p>
+
+          <div class="quiet-zone-card" id="quiet-zone-info">
+            <div class="quiet-zone-head">
+              <span class="eyebrow">Study &amp; Work Friendly</span>
+              <button type="button" class="filter-pill filter-pill-quiet btn-xs" id="quiet-mode-card-tab" aria-pressed="false">
+                Quiet Mode: Off
+              </button>
+            </div>
+            <h3>Quiet Zone Seating</h3>
+            <p>
+              Need a calm corner near UPES? Switch on <strong>Quiet Mode</strong> to filter
+              our silent study booths and desks equipped with power outlets and fast Wi-Fi.
+            </p>
+          </div>
+
+          <div class="bookings-panel">
+            <div class="bookings-panel-head">
+              <h3>Current Reservations</h3>
+              <span class="bookings-count" id="bookings-count">0 active</span>
+            </div>
+            <ul class="bookings-list" id="bookings-list" aria-live="polite">
+              <!-- Populated by script.js -->
+            </ul>
+          </div>
+        </div>
+
+        <div class="reservation-card reveal">
+          <div class="reservation-header">
+            <p class="eyebrow">Book Your Spot</p>
+            <h3>Reserve a Specific Table</h3>
+          </div>
+
+          <form id="reservation-form" novalidate>
+            <div class="form-field">
+              <label for="res-name">Full Name *</label>
+              <input id="res-name" name="name" type="text" placeholder="Aarav Sharma" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label for="res-email">Confirmation Email *</label>
+                <input id="res-email" name="email" type="email" placeholder="aarav@example.com" required />
+              </div>
+              <div class="form-field">
+                <label for="res-phone">Phone Number *</label>
+                <input id="res-phone" name="phone" type="tel" placeholder="+91 98765 43210" required />
+              </div>
+            </div>
+
+            <div class="form-row form-row-3">
+              <div class="form-field">
+                <label for="res-date">Date</label>
+                <input id="res-date" name="date" type="date" required />
+              </div>
+              <div class="form-field">
+                <label for="res-time">Time Slot</label>
+                <select id="res-time" name="time" required>
+                  <option value="08:30 AM">08:30 AM</option>
+                  <option value="10:00 AM" selected>10:00 AM</option>
+                  <option value="11:30 AM">11:30 AM</option>
+                  <option value="01:00 PM">01:00 PM</option>
+                  <option value="02:30 PM">02:30 PM</option>
+                  <option value="04:00 PM">04:00 PM</option>
+                  <option value="05:30 PM">05:30 PM</option>
+                  <option value="07:00 PM">07:00 PM</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="res-guests">Guests</label>
+                <select id="res-guests" name="guests" required>
+                  <option value="1 Guest">1 Guest</option>
+                  <option value="2 Guests" selected>2 Guests</option>
+                  <option value="3 Guests">3 Guests</option>
+                  <option value="4 Guests">4 Guests</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <div class="table-picker-header">
+                <label>Select Table <span class="availability-summary" id="availability-summary"></span></label>
+                <div class="table-zone-filter" role="group" aria-label="Filter tables by zone">
+                  <button type="button" class="zone-pill is-active" data-zone="all">All Tables</button>
+                  <button type="button" class="zone-pill" data-zone="quiet">Quiet Zone</button>
+                </div>
+              </div>
+              <input type="hidden" id="res-table" name="tableId" required />
+              <div class="table-picker-grid" id="table-picker" role="radiogroup" aria-label="Available cafe tables">
+                <!-- Populated by script.js -->
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="res-notes">Notes (optional)</label>
+              <textarea
+                id="res-notes"
+                name="notes"
+                rows="2"
+                placeholder="Power outlet needed, croissant pre-order, or dietary notes..."
+              ></textarea>
+            </div>
+
+            <p class="form-error" id="reservation-error" role="alert" hidden></p>
+
+            <button type="submit" class="btn btn-primary btn-full" id="reserve-submit-btn">
+              Confirm Table Reservation
+            </button>
+          </form>
+
+          <div class="reservation-confirmation" id="reservation-confirmation" hidden>
+            <div class="confirmation-badge" aria-hidden="true">✓</div>
+            <h4>Table Reserved</h4>
+            <p id="confirmation-summary"></p>
+            <dl class="confirmation-receipt" id="confirmation-receipt"></dl>
+            <p class="email-dispatch-status" id="email-dispatch-status" aria-live="polite"></p>
+            <div class="confirmation-actions">
+              <a class="btn btn-outline btn-sm" id="mailto-fallback-link" href="mailto:mduzairkhan07860@gmail.com">
+                Email Details to Café
+              </a>
+              <button type="button" class="btn btn-outline btn-sm" id="reset-reservation">
+                Make Another Reservation
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Atmosphere / Gallery -->
+    <section class="section atmosphere-section" id="atmosphere">
+      <div class="container">
+        <div class="section-header reveal">
+          <div>
+            <p class="eyebrow">The Space</p>
+            <h2>Designed for slow mornings.</h2>
+          </div>
+          <p class="section-subtitle">
+            Warm travertine, natural oak, and filtered daylight create an inviting space to read, converse, or simply pause.
+          </p>
+        </div>
+
+        <div class="gallery-grid">
+          <figure class="gallery-card gallery-card-wide reveal">
+            <div class="image-frame">
+              <img
+                src="assets/pastries-spread.jpg"
+                alt="Freshly baked croissants, cardamom buns, pain au chocolat, and iced matcha on linen"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <strong>Morning Viennoiserie &amp; Matcha</strong>
+              <span>First batch out of the oven at 8:00 AM daily</span>
+            </figcaption>
+          </figure>
+
+          <figure class="gallery-card reveal">
+            <div class="image-frame">
+              <img
+                src="assets/hero-latte.jpg"
+                alt="Artisan latte with rosetta latte art beside a flaky golden croissant on travertine"
+                loading="lazy"
+              />
+            </div>
+            <figcaption>
+              <strong>Signature Espresso &amp; Croissants</strong>
+              <span>Walk-ins always welcome · Quiet Zone seating available</span>
+            </figcaption>
+          </figure>
+
+          <div class="atmosphere-notes reveal">
+            <div class="note-item">
+              <h3>Quiet Reading Corner</h3>
+              <p>Curated independent print magazines, vinyl acoustics, and sunlit window benches.</p>
+            </div>
+            <div class="note-item">
+              <h3>Private Gatherings</h3>
+              <p>Available after 6:30 PM for intimate tastings, book launches, and study meetups.</p>
+            </div>
+            <div class="note-item">
+              <h3>Whole Bean Pantry</h3>
+              <p>Take home 250g bags of our house espresso and rotating single-origin roasts, ground to order.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Visit & Hours -->
+    <section class="section visit-section" id="visit">
+      <div class="container visit-grid-simple">
+        <div class="visit-info reveal">
+          <p class="eyebrow">Visit Man- Made Cafe</p>
+          <h2>Find us near UPES, Bidholi.</h2>
+          <p class="body-muted">
+            Walk-ins are always welcome at our espresso bar and patio. Whether you are
+            dropping by between classes or settling in for coffee and croissants, we’d love to host you.
+          </p>
+        </div>
+
+        <div class="info-cards info-cards-inline reveal">
+          <div class="info-block">
+            <h3>Hours</h3>
+            <ul>
+              <li><span>Monday – Friday</span><span>8:00 AM – 9:00 PM</span></li>
+              <li><span>Saturday – Sunday</span><span>8:00 AM – 10:00 PM</span></li>
+              <li><span>Bakery Fresh Batch</span><span>8:00 AM &amp; 4:00 PM</span></li>
+            </ul>
+          </div>
+
+          <div class="info-block">
+            <h3>Address &amp; Contact</h3>
+            <p>Near UPES, Bidholi,<br />via Premnagar</p>
+            <p class="contact-links">
+              <a href="mailto:mduzairkhan07860@gmail.com">mduzairkhan07860@gmail.com</a><br />
+              <a href="tel:+919389014509">+91 9389014509</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <a href="#top" class="brand">
+          <span class="brand-name">Man- Made Cafe</span>
+        </a>
+        <p>Handcrafted coffee, warm croissants, and cozy mornings near UPES, Bidholi, via Premnagar.</p>
+      </div>
+
+      <div class="footer-newsletter">
+        <p class="eyebrow">The Morning Letter</p>
+        <p class="footer-note">Seasonal roast releases and supper club invitations — once a month.</p>
+        <form id="newsletter-form" class="newsletter-form" novalidate>
+          <label for="newsletter-email" class="sr-only">Email address</label>
+          <input
+            id="newsletter-email"
+            type="email"
+            placeholder="Your email address"
+            required
+          />
+          <button type="submit" class="btn btn-primary btn-sm">Subscribe</button>
+        </form>
+        <p class="newsletter-status" id="newsletter-status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>© <span id="current-year"></span> Man- Made Cafe. All rights reserved.</p>
+      <div class="footer-links">
+        <a href="#story">Story</a>
+        <a href="#menu">Menu</a>
+        <a href="#atmosphere">Atmosphere</a>
+        <a href="#visit">Visit</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="cart-backdrop" id="cart-backdrop" hidden></div>
+  <aside
+    class="cart-drawer"
+    id="cart-drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="cart-drawer-title"
+    hidden
+  >
+    <div class="cart-drawer-head">
+      <div>
+        <p class="eyebrow">Man- Made Cafe</p>
+        <h3 id="cart-drawer-title">Your Order Cart</h3>
+      </div>
+      <button type="button" class="cart-close-btn" id="cart-close-btn" aria-label="Close order cart">
+        ×
+      </button>
+    </div>
+
+    <div class="cart-drawer-body">
+      <ul class="cart-items-list" id="cart-items-list" aria-live="polite">
+        <!-- Populated by script.js -->
+      </ul>
+
+      <div class="cart-order-confirmation" id="cart-order-confirmation" hidden>
+        <div class="confirmation-badge" aria-hidden="true">✓</div>
+        <h4>Order Received</h4>
+        <p id="cart-order-summary"></p>
+        <p class="email-dispatch-status" id="cart-order-email-status"></p>
+        <div class="confirmation-actions">
+          <a class="btn btn-outline btn-sm" id="cart-mailto-link" href="mailto:mduzairkhan07860@gmail.com">
+            Email Order to Café
+          </a>
+          <button type="button" class="btn btn-primary btn-sm" id="cart-new-order-btn">
+            Start New Order
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="cart-drawer-footer" id="cart-drawer-footer">
+      <div class="cart-subtotal-row">
+        <span>Total</span>
+        <strong id="cart-subtotal">₹0</strong>
+      </div>
+
+      <form id="cart-checkout-form" class="cart-checkout-form" novalidate>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="cart-name">Your Name *</label>
+            <input id="cart-name" name="name" type="text" placeholder="Aarav Sharma" required />
+          </div>
+          <div class="form-field">
+            <label for="cart-phone">Phone Number *</label>
+            <input id="cart-phone" name="phone" type="tel" placeholder="+91 98765 43210" required />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="cart-email">Confirmation Email *</label>
+          <input id="cart-email" name="email" type="email" placeholder="aarav@example.com" required />
+        </div>
+
+        <div class="form-field">
+          <label>Payment Option *</label>
+          <div class="payment-options" role="radiogroup" aria-label="Payment method">
+            <label class="payment-pill">
+              <input type="radio" name="paymentMethod" value="pay-at-cafe" checked />
+              <span>Pay at Café</span>
+            </label>
+            <label class="payment-pill">
+              <input type="radio" name="paymentMethod" value="upi" />
+              <span>UPI</span>
+            </label>
+            <label class="payment-pill">
+              <input type="radio" name="paymentMethod" value="card" />
+              <span>Card</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="payment-subpanel" id="payment-upi-fields" hidden>
+          <p class="payment-hint">Cafe UPI ID: <strong>manmadecafe@upi</strong></p>
+          <div class="form-field">
+            <label for="cart-upi-id">Your UPI ID or 12-Digit UTR Reference *</label>
+            <input id="cart-upi-id" name="upiRef" type="text" placeholder="aarav@okicici or 412345678901" />
+          </div>
+        </div>
+
+        <div class="payment-subpanel" id="payment-card-fields" hidden>
+          <p class="payment-hint">Demo card verification — no live payment gateway is charged.</p>
+          <div class="form-field">
+            <label for="cart-card-number">Card Number *</label>
+            <input id="cart-card-number" name="cardNumber" type="text" inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242" />
+          </div>
+          <div class="form-row">
+            <div class="form-field">
+              <label for="cart-card-expiry">Expiry (MM/YY) *</label>
+              <input id="cart-card-expiry" name="cardExpiry" type="text" maxlength="5" placeholder="08/28" />
+            </div>
+            <div class="form-field">
+              <label for="cart-card-cvv">CVV *</label>
+              <input id="cart-card-cvv" name="cardCvv" type="password" inputmode="numeric" maxlength="4" placeholder="123" />
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="cart-notes">Pickup / Preparation Notes (optional)</label>
+          <input id="cart-notes" name="notes" type="text" placeholder="Oat milk, less sugar, pickup at 11 AM..." />
+        </div>
+        <p class="form-error" id="cart-error" role="alert" hidden></p>
+        <div class="cart-footer-actions">
+          <button type="button" class="btn btn-outline btn-sm" id="cart-clear-btn">Clear</button>
+          <button type="submit" class="btn btn-primary btn-sm" id="cart-place-order-btn">Place Order</button>
+        </div>
+      </form>
+    </div>
+  </aside>
+
+  <script src="script.js?v=18"></script>
+</body>
+</html>
