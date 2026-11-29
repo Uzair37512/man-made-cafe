@@ -1444,7 +1444,8 @@ const FLAVOR_SLIDES = [
     desc: "First-harvest Kyoto ceremonial matcha whisked over ice with silky oat milk, soft cream foam, and crushed cardamom.",
     price: "₹250",
     tags: ["Uji Matcha", "Oat Milk", "Soft Cream Cap"],
-    image: "assets/sprite-matcha.png",
+    image: "assets/sprite-matcha.webp",
+    thumb: "assets/thumb-matcha.webp",
     alt: "Iced Matcha Ritual specialty drink with splashes and floating tea leaves"
   },
   {
@@ -1457,7 +1458,8 @@ const FLAVOR_SLIDES = [
     desc: "Double-shot single-origin espresso poured over ice with house salted caramel, cold milk ribbons, and whipped cream.",
     price: "₹230",
     tags: ["Single-Origin", "Salted Caramel", "Whipped Cream"],
-    image: "assets/sprite-caramel.png",
+    image: "assets/sprite-caramel.webp",
+    thumb: "assets/thumb-caramel.webp",
     alt: "Caramel Cloud iced espresso drink with caramel splashes and ice cubes"
   },
   {
@@ -1470,7 +1472,8 @@ const FLAVOR_SLIDES = [
     desc: "Velvety wild blueberry and floral lavender reduction swirled with chilled cream, crushed ice, and airy berry foam.",
     price: "₹240",
     tags: ["Blueberry", "Lavender", "Cream Foam"],
-    image: "assets/sprite-berry.png",
+    image: "assets/sprite-berry.webp",
+    thumb: "assets/thumb-berry.webp",
     alt: "Berry Dream specialty iced latte with berry splashes and ice cubes"
   },
   {
@@ -1483,7 +1486,8 @@ const FLAVOR_SLIDES = [
     desc: "18-hour slow-steeped cold brew brightened with golden mango nectar, crisp citrus mist, and fresh garden mint.",
     price: "₹220",
     tags: ["Cold Brew", "Golden Mango", "Garden Mint"],
-    image: "assets/sprite-citrus.png",
+    image: "assets/sprite-citrus.webp",
+    thumb: "assets/thumb-citrus.webp",
     alt: "Citrus Escape iced beverage with golden splashes and ice cubes"
   }
 ];
@@ -1509,27 +1513,62 @@ function initFlavorShowcase(cartApi) {
 
   if (!hero || !thumbsEl || !stageTrack) return;
 
-  let activeIdx = 0;
-  let switchTimer = null;
-  let settleTimer = null;
-  let isTransitioning = false;
+  const total = FLAVOR_SLIDES.length;
+  const virtualSlides = [
+    FLAVOR_SLIDES[total - 1],
+    ...FLAVOR_SLIDES,
+    FLAVOR_SLIDES[0]
+  ];
+  const bgLayers = Array.from(hero.querySelectorAll(".flavor-bg-layer"));
 
-  // Populate continuous multi-slide beverage stage track
-  stageTrack.innerHTML = FLAVOR_SLIDES.map(
-    (slide, idx) => `
-      <div class="flavor-stage-slide ${idx === 0 ? "is-active" : ""}" data-stage-slide="${idx}">
-        <img
-          ${idx === 0 ? 'id="flavor-hero-img"' : ""}
-          class="flavor-hero-img"
-          src="${slide.image}"
-          alt="${escapeHtml(slide.alt)}"
-          loading="${idx === 0 ? "eager" : "lazy"}"
-        />
+  let activeIdx = 0; // real 0..total-1
+  let currentPos = 1; // virtual continuous 0..total+1 (1 = Matcha)
+  let targetPos = 1;
+  let velocity = 0;
+  let lastTime = 0;
+  let springRaf = null;
+  let switchTimer = null;
+  let parallaxRaf = null;
+  let lastMouseEvent = null;
+  let dragStartX = null;
+  let dragStartPos = 1;
+  let lastPointerX = 0;
+  let lastPointerTime = 0;
+  let dragVelocity = 0;
+
+  // Populate seamless virtual track [CitrusClone, Matcha, Caramel, Berry, Citrus, MatchaClone]
+  stageTrack.innerHTML = virtualSlides
+    .map(
+      (slide, vIdx) => `
+      <div class="flavor-stage-slide" data-virtual-slide="${vIdx}">
+        <div class="flavor-cup-shadow" aria-hidden="true"></div>
+        <div class="flavor-parallax-wrap">
+          <img
+            ${vIdx === 1 ? 'id="flavor-hero-img"' : ""}
+            class="flavor-hero-img"
+            src="${slide.image}"
+            alt="${escapeHtml(slide.alt)}"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
       </div>
     `
-  ).join("");
+    )
+    .join("");
 
-  // Populate bottom thumbnail switcher dock
+  const stageSlides = Array.from(stageTrack.querySelectorAll(".flavor-stage-slide"));
+  const stageParallaxWraps = stageSlides.map((s) => s.querySelector(".flavor-parallax-wrap"));
+  const stageImgs = stageSlides.map((s) => s.querySelector("img"));
+
+  // Pre-decode sprites so GPU compositor layers stay warm from frame 1
+  stageImgs.forEach((img) => {
+    if (img && typeof img.decode === "function") {
+      img.decode().catch(() => {});
+    }
+  });
+
+  // Populate bottom thumbnail switcher dock using crisp WebP thumbs
   thumbsEl.innerHTML = FLAVOR_SLIDES.map(
     (slide, idx) => `
       <button
@@ -1540,10 +1579,11 @@ function initFlavorShowcase(cartApi) {
         aria-selected="${idx === 0 ? "true" : "false"}"
         aria-label="${escapeHtml(slide.title)}"
       >
-        <img src="${slide.image}" alt="${escapeHtml(slide.title)}" />
+        <img src="${slide.thumb || slide.image}" alt="${escapeHtml(slide.title)}" loading="eager" decoding="async" />
       </button>
     `
   ).join("");
+  const thumbBtns = Array.from(thumbsEl.querySelectorAll(".flavor-thumb-btn"));
 
   // Populate 4 vibrant signature cards at top of #menu
   if (cardsStripEl) {
@@ -1580,8 +1620,7 @@ function initFlavorShowcase(cartApi) {
       }
       const cardEl = event.target.closest("[data-slide-idx]");
       if (cardEl) {
-        const targetIdx = Number(cardEl.dataset.slideIdx);
-        applySlide(targetIdx, true, targetIdx >= activeIdx ? 1 : -1);
+        goToSlide(Number(cardEl.dataset.slideIdx), null, true);
         hero.scrollIntoView({ behavior: "smooth" });
       }
     });
@@ -1598,104 +1637,179 @@ function initFlavorShowcase(cartApi) {
     }
   }
 
-  function syncActiveStageElements(idx) {
-    stageTrack.querySelectorAll(".flavor-stage-slide").forEach((slideEl, sIdx) => {
-      const isCurrent = sIdx === idx;
-      slideEl.classList.toggle("is-active", isCurrent);
-      const img = slideEl.querySelector("img");
-      if (img) {
-        if (isCurrent) {
-          img.id = "flavor-hero-img";
-        } else if (img.id === "flavor-hero-img") {
-          img.removeAttribute("id");
-        }
-      }
+  function realFromVirtual(vPos) {
+    const rounded = Math.round(vPos);
+    return (((rounded - 1) % total) + total) % total;
+  }
+
+  function updateActiveMeta(realIdx, dir = 1, animateCopy = true) {
+    if (realIdx === activeIdx && animateCopy) return;
+    activeIdx = realIdx;
+    const slide = FLAVOR_SLIDES[activeIdx];
+    hero.dataset.flavor = slide.key;
+
+    bgLayers.forEach((layer) => {
+      layer.classList.toggle("is-active", layer.dataset.bg === slide.key);
     });
-  }
 
-  function applyTrackOffset(dragPx = 0) {
-    const basePct = -activeIdx * 100;
-    stageTrack.style.transform = dragPx
-      ? `translate3d(calc(${basePct}% + ${dragPx.toFixed(1)}px), 0, 0)`
-      : `translate3d(${basePct}%, 0, 0)`;
-
-    if (watermarkTrack) {
-      watermarkTrack.style.transform = dragPx
-        ? `translate3d(calc(${basePct}% + ${(dragPx * 0.65).toFixed(1)}px), 0, 0)`
-        : `translate3d(${basePct}%, 0, 0)`;
-    }
-
-    if (botanicalsEl) {
-      botanicalsEl.style.transform = dragPx
-        ? `translate3d(${(dragPx * 0.28).toFixed(1)}px, 0, 0)`
-        : "";
-    }
-  }
-
-  function applySlide(nextIdx, animate = true, forcedDir = null) {
-    const prevIdx = activeIdx;
-    const total = FLAVOR_SLIDES.length;
-    const targetIdx = ((nextIdx % total) + total) % total;
-    if (animate && targetIdx === prevIdx) {
-      applyTrackOffset(0);
-      return;
-    }
-
-    const nextSlide = FLAVOR_SLIDES[targetIdx];
-    const dir = forcedDir || (nextIdx >= prevIdx ? 1 : -1);
-
-    activeIdx = targetIdx;
-    hero.dataset.flavor = nextSlide.key;
-    syncActiveStageElements(activeIdx);
-
-    thumbsEl.querySelectorAll(".flavor-thumb-btn").forEach((btn, idx) => {
+    thumbBtns.forEach((btn, idx) => {
       const isCurrent = idx === activeIdx;
       btn.classList.toggle("is-active", isCurrent);
       btn.setAttribute("aria-selected", isCurrent ? "true" : "false");
     });
 
-    if (!animate) {
-      stageTrack.classList.add("is-dragging-live");
-      if (watermarkTrack) watermarkTrack.classList.add("is-dragging-live");
-      applyTrackOffset(0);
-      void stageTrack.offsetWidth;
-      stageTrack.classList.remove("is-dragging-live");
-      if (watermarkTrack) watermarkTrack.classList.remove("is-dragging-live");
-      populateCopy(nextSlide);
+    stageImgs.forEach((img, vIdx) => {
+      if (!img) return;
+      if (vIdx === activeIdx + 1) {
+        img.id = "flavor-hero-img";
+      } else if (img.id === "flavor-hero-img") {
+        img.removeAttribute("id");
+      }
+    });
+
+    if (!animateCopy) {
+      populateCopy(slide);
       return;
     }
 
     window.clearTimeout(switchTimer);
-    window.clearTimeout(settleTimer);
-    isTransitioning = true;
-    stageTrack.classList.add("is-animating");
-
-    applyTrackOffset(0);
-
-    const infoOutCls = dir > 0 ? "is-switching-next" : "is-switching-prev";
-    if (infoEl) infoEl.classList.add(infoOutCls);
-
+    if (infoEl) {
+      infoEl.classList.remove("is-switching-next", "is-switching-prev");
+      infoEl.classList.add(dir >= 0 ? "is-switching-next" : "is-switching-prev");
+    }
     switchTimer = window.setTimeout(() => {
-      populateCopy(nextSlide);
+      populateCopy(slide);
       if (infoEl) infoEl.classList.remove("is-switching-next", "is-switching-prev");
-    }, 140);
+    }, 95);
+  }
 
-    settleTimer = window.setTimeout(() => {
-      stageTrack.classList.remove("is-animating");
-      isTransitioning = false;
-    }, 740);
+  function renderContinuousStage() {
+    stageTrack.style.transform = `translate3d(${(-currentPos * 100).toFixed(3)}%, 0, 0)`;
+    if (watermarkTrack) {
+      watermarkTrack.style.transform = `translate3d(${(-currentPos * 100).toFixed(3)}%, 0, 0)`;
+    }
+
+    for (let vIdx = 0; vIdx < stageSlides.length; vIdx++) {
+      const d = vIdx - currentPos;
+      const absD = Math.abs(d);
+      const slideEl = stageSlides[vIdx];
+      if (absD >= 0.88) {
+        if (slideEl.style.opacity !== "0") {
+          slideEl.style.opacity = "0";
+        }
+        continue;
+      }
+      const clampedD = Math.max(-1.0, Math.min(1.0, d));
+      const scale = 1 - Math.min(1, absD) * 0.14;
+      const rot = clampedD * 5.2;
+      const op = Math.max(0, Math.min(1, 1 - absD * 1.14));
+      slideEl.style.opacity = op.toFixed(3);
+      slideEl.style.transform = `scale(${scale.toFixed(4)}) rotate(${rot.toFixed(2)}deg) translate3d(0, 0, 0)`;
+      if (absD > 0.25 && stageParallaxWraps[vIdx] && stageParallaxWraps[vIdx].style.transform) {
+        stageParallaxWraps[vIdx].style.transform = "";
+      }
+    }
+  }
+
+  function stepSpring(now) {
+    const rawDt = lastTime ? (now - lastTime) / 1000 : 1 / 60;
+    lastTime = now;
+    const dt = Math.min(0.032, Math.max(0.004, rawDt));
+
+    if (dragStartX !== null) {
+      // Smooth sub-frame tracking toward finger/pointer target
+      const follow = 1 - Math.exp(-36 * dt);
+      currentPos += (targetPos - currentPos) * follow;
+      renderContinuousStage();
+      const nearest = realFromVirtual(currentPos);
+      if (nearest !== activeIdx) {
+        updateActiveMeta(nearest, currentPos >= dragStartPos ? 1 : -1, true);
+      }
+      springRaf = window.requestAnimationFrame(stepSpring);
+      return;
+    }
+
+    // Critically damped spring physics toward targetPos
+    const stiffness = 210;
+    const damping = 26;
+    const displacement = currentPos - targetPos;
+    const accel = -stiffness * displacement - damping * velocity;
+    velocity += accel * dt;
+    currentPos += velocity * dt;
+
+    if (Math.abs(displacement) < 0.0008 && Math.abs(velocity) < 0.004) {
+      currentPos = targetPos;
+      velocity = 0;
+
+      // Seamlessly wrap clone positions back into 1..total with zero visible change
+      if (currentPos <= 0.5) {
+        currentPos += total;
+        targetPos += total;
+      } else if (currentPos >= total + 0.5) {
+        currentPos -= total;
+        targetPos -= total;
+      }
+
+      renderContinuousStage();
+      lastTime = 0;
+      springRaf = null;
+      return;
+    }
+
+    renderContinuousStage();
+    springRaf = window.requestAnimationFrame(stepSpring);
+  }
+
+  function startSpringLoop() {
+    if (!springRaf) {
+      lastTime = performance.now();
+      springRaf = window.requestAnimationFrame(stepSpring);
+    }
+  }
+
+  function goToSlide(nextRealIdx, dirHint = null, animate = true) {
+    const normalized = ((nextRealIdx % total) + total) % total;
+    if (!animate) {
+      currentPos = targetPos = normalized + 1;
+      velocity = 0;
+      updateActiveMeta(normalized, 1, false);
+      renderContinuousStage();
+      return;
+    }
+
+    // Before launching new slide, normalize if resting near wrap boundary
+    if (currentPos <= 0.5) {
+      currentPos += total;
+    } else if (currentPos >= total + 0.5) {
+      currentPos -= total;
+    }
+
+    const baseVirtual = Math.round(currentPos);
+    const currentReal = realFromVirtual(baseVirtual);
+    let delta = normalized - currentReal;
+    if (dirHint === 1 && delta <= 0) {
+      delta += total;
+    } else if (dirHint === -1 && delta >= 0) {
+      delta -= total;
+    } else if (dirHint === null) {
+      // Pick shortest wrap direction when clicking thumbnails
+      if (delta > total / 2) delta -= total;
+      if (delta < -total / 2) delta += total;
+    }
+
+    targetPos = Math.max(0, Math.min(total + 1, baseVirtual + delta));
+    updateActiveMeta(normalized, delta >= 0 ? 1 : -1, true);
+    startSpringLoop();
   }
 
   thumbsEl.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-slide-idx]");
     if (!btn) return;
-    const idx = Number(btn.dataset.slideIdx);
-    const dir = idx >= activeIdx ? 1 : -1;
-    applySlide(idx, true, dir);
+    goToSlide(Number(btn.dataset.slideIdx), null, true);
   });
 
-  if (prevBtn) prevBtn.addEventListener("click", () => applySlide(activeIdx - 1, true, -1));
-  if (nextBtn) nextBtn.addEventListener("click", () => applySlide(activeIdx + 1, true, 1));
+  if (prevBtn) prevBtn.addEventListener("click", () => goToSlide(activeIdx - 1, -1, true));
+  if (nextBtn) nextBtn.addEventListener("click", () => goToSlide(activeIdx + 1, 1, true));
 
   if (addBtn && cartApi) {
     addBtn.addEventListener("click", () => {
@@ -1708,41 +1822,54 @@ function initFlavorShowcase(cartApi) {
     });
   }
 
-  // Real-time interactive drag-to-unlock carousel across Hero (shows adjacent cup peeking live!)
-  let dragStartX = null;
-  let lastDragDx = 0;
-
+  // Real-time interactive drag-to-unlock carousel across Hero (velocity & position spring)
   hero.addEventListener("pointerdown", (event) => {
     if (event.target.closest("button, a")) return;
+    if (currentPos <= 0.5) currentPos += total;
+    if (currentPos >= total + 0.5) currentPos -= total;
     dragStartX = event.clientX;
-    lastDragDx = 0;
+    dragStartPos = currentPos;
+    targetPos = currentPos;
+    velocity = 0;
+    dragVelocity = 0;
+    lastPointerX = event.clientX;
+    lastPointerTime = performance.now();
     hero.classList.add("is-dragging");
-    stageTrack.classList.add("is-dragging-live");
-    if (watermarkTrack) watermarkTrack.classList.add("is-dragging-live");
+    startSpringLoop();
   });
 
   hero.addEventListener("pointermove", (event) => {
     if (dragStartX === null) return;
-    lastDragDx = event.clientX - dragStartX;
-    const clamped = Math.max(-280, Math.min(280, lastDragDx));
-    applyTrackOffset(clamped);
+    const now = performance.now();
+    const dtMs = Math.max(4, now - lastPointerTime);
+    dragVelocity = ((lastPointerX - event.clientX) / dtMs) * 1000;
+    lastPointerX = event.clientX;
+    lastPointerTime = now;
+
+    const dragWidth = Math.max(320, (stageEl && stageEl.offsetWidth) || window.innerWidth * 0.55);
+    const dx = event.clientX - dragStartX;
+    targetPos = Math.max(0, Math.min(total + 1, dragStartPos - dx / dragWidth));
   });
 
-  const finishDrag = () => {
+  const finishDrag = (event) => {
     if (dragStartX === null) return;
-    const dx = lastDragDx;
+    const dx = (event && typeof event.clientX === "number" ? event.clientX : lastPointerX) - dragStartX;
     dragStartX = null;
-    lastDragDx = 0;
     hero.classList.remove("is-dragging");
-    stageTrack.classList.remove("is-dragging-live");
-    if (watermarkTrack) watermarkTrack.classList.remove("is-dragging-live");
 
-    if (Math.abs(dx) > 55) {
-      const dir = dx < 0 ? 1 : -1;
-      applySlide(activeIdx + dir, true, dir);
-    } else {
-      applyTrackOffset(0);
+    const dragWidth = Math.max(320, (stageEl && stageEl.offsetWidth) || window.innerWidth * 0.55);
+    const vSlide = dragVelocity / dragWidth;
+    velocity = Math.max(-5, Math.min(5, vSlide));
+
+    let nextVirtual = Math.round(targetPos);
+    if (Math.abs(dx) > 48 || Math.abs(vSlide) > 0.65) {
+      const stepDir = dx < 0 || vSlide > 0.65 ? 1 : -1;
+      nextVirtual = Math.round(dragStartPos) + stepDir;
     }
+    targetPos = Math.max(0, Math.min(total + 1, nextVirtual));
+    const targetReal = realFromVirtual(targetPos);
+    updateActiveMeta(targetReal, targetPos >= dragStartPos ? 1 : -1, true);
+    startSpringLoop();
   };
 
   hero.addEventListener("pointerup", finishDrag);
@@ -1753,37 +1880,68 @@ function initFlavorShowcase(cartApi) {
     if (event.target.closest("input, textarea, select")) return;
     if (window.scrollY > hero.offsetHeight * 0.75) return;
     if (event.key === "ArrowRight") {
-      applySlide(activeIdx + 1, true, 1);
+      goToSlide(activeIdx + 1, 1, true);
     } else if (event.key === "ArrowLeft") {
-      applySlide(activeIdx - 1, true, -1);
+      goToSlide(activeIdx - 1, -1, true);
     }
   });
 
-  // Subtle depth parallax on cursor move (idle only)
+  // Subtle depth parallax on cursor move (idle only, throttled to rAF & applied to wrapper so cupFloat stays smooth)
   if (stageEl) {
-    hero.addEventListener("mousemove", (event) => {
-      if (dragStartX !== null || isTransitioning) return;
-      const rect = hero.getBoundingClientRect();
-      const nx = (event.clientX - rect.left) / rect.width - 0.5;
-      const ny = (event.clientY - rect.top) / rect.height - 0.5;
-      const activeImg = document.getElementById("flavor-hero-img");
-      if (activeImg) {
-        activeImg.style.transform = `translate3d(${(nx * -14).toFixed(1)}px, ${(ny * -10).toFixed(1)}px, 0) rotate(${(nx * 2.8).toFixed(2)}deg)`;
+    let heroRect = hero.getBoundingClientRect();
+    window.addEventListener(
+      "resize",
+      () => {
+        heroRect = hero.getBoundingClientRect();
+      },
+      { passive: true }
+    );
+
+    const flushParallax = () => {
+      parallaxRaf = null;
+      if (!lastMouseEvent || dragStartX !== null || springRaf !== null) return;
+      const w = heroRect.width || window.innerWidth || 1;
+      const h = heroRect.height || window.innerHeight || 1;
+      const nx = (lastMouseEvent.clientX - heroRect.left) / w - 0.5;
+      const ny = (lastMouseEvent.clientY - heroRect.top) / h - 0.5;
+      const activeWrap = stageParallaxWraps[activeIdx + 1];
+      if (activeWrap) {
+        activeWrap.style.transform = `translate3d(${(nx * -14).toFixed(1)}px, ${(ny * -10).toFixed(1)}px, 0) rotate(${(nx * 2.4).toFixed(2)}deg)`;
       }
       if (botanicalsEl) {
-        botanicalsEl.style.transform = `translate3d(${(nx * 26).toFixed(1)}px, ${(ny * 18).toFixed(1)}px, 0)`;
+        botanicalsEl.style.transform = `translate3d(${(nx * 24).toFixed(1)}px, ${(ny * 16).toFixed(1)}px, 0)`;
       }
+    };
+
+    hero.addEventListener("mouseenter", () => {
+      heroRect = hero.getBoundingClientRect();
     });
 
+    hero.addEventListener(
+      "mousemove",
+      (event) => {
+        if (dragStartX !== null || springRaf !== null) return;
+        lastMouseEvent = event;
+        if (!parallaxRaf) {
+          parallaxRaf = window.requestAnimationFrame(flushParallax);
+        }
+      },
+      { passive: true }
+    );
+
     hero.addEventListener("mouseleave", () => {
-      if (dragStartX !== null || isTransitioning) return;
-      const activeImg = document.getElementById("flavor-hero-img");
-      if (activeImg) activeImg.style.transform = "";
+      lastMouseEvent = null;
+      if (parallaxRaf) {
+        window.cancelAnimationFrame(parallaxRaf);
+        parallaxRaf = null;
+      }
+      const activeWrap = stageParallaxWraps[activeIdx + 1];
+      if (activeWrap) activeWrap.style.transform = "";
       if (botanicalsEl) botanicalsEl.style.transform = "";
     });
   }
 
-  applySlide(0, false);
+  goToSlide(0, 1, false);
 }
 
 function create3DLidRenderer() {

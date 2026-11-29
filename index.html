@@ -14,7 +14,7 @@
     href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=18" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 </head>
 <body>
   <div class="coffee-scroll-bg" id="scroll-coffee-bg" aria-hidden="true">
@@ -137,13 +137,23 @@
       data-flavor="matcha"
       aria-label="Signature beverage showcase"
     >
-      <!-- Continuous Parallax Watermark Ribbon -->
+      <!-- GPU-Composited Cross-Fade Background Layers -->
+      <div class="flavor-bg-stack" aria-hidden="true">
+        <div class="flavor-bg-layer is-active" data-bg="matcha"></div>
+        <div class="flavor-bg-layer" data-bg="caramel"></div>
+        <div class="flavor-bg-layer" data-bg="berry"></div>
+        <div class="flavor-bg-layer" data-bg="citrus"></div>
+      </div>
+
+      <!-- Continuous Parallax Watermark Ribbon (with cyclic clones for seamless wrap) -->
       <div class="flavor-watermark-viewport" aria-hidden="true">
         <div class="flavor-watermark-track" id="flavor-watermark-track">
+          <span class="flavor-watermark-word">CITRUS</span>
           <span class="flavor-watermark-word">MATCHA</span>
           <span class="flavor-watermark-word">CARAMEL</span>
           <span class="flavor-watermark-word">BERRY</span>
           <span class="flavor-watermark-word">CITRUS</span>
+          <span class="flavor-watermark-word">MATCHA</span>
         </div>
       </div>
 
@@ -197,13 +207,17 @@
           <div class="flavor-stage-track" id="flavor-stage-track">
             <!-- Continuous multi-slide track populated by script.js -->
             <div class="flavor-stage-slide is-active" data-slide-idx="0">
-              <img
-                class="flavor-hero-img"
-                id="flavor-hero-img"
-                src="assets/sprite-matcha.png"
-                alt="Iced Matcha Ritual specialty drink with splashes and floating tea leaves"
-                loading="eager"
-              />
+              <div class="flavor-cup-shadow" aria-hidden="true"></div>
+              <div class="flavor-parallax-wrap">
+                <img
+                  class="flavor-hero-img"
+                  id="flavor-hero-img"
+                  src="assets/sprite-matcha.webp"
+                  alt="Iced Matcha Ritual specialty drink with splashes and floating tea leaves"
+                  loading="eager"
+                  decoding="async"
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -788,6 +802,6 @@
     </div>
   </aside>
 
-  <script src="script.js?v=18"></script>
+  <script src="script.js?v=20"></script>
 </body>
 </html>

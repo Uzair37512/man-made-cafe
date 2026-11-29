@@ -223,9 +223,9 @@ main,
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
+  contain: layout style;
   color: #faf7f2;
-  background: radial-gradient(circle at 60% 48%, var(--hero-inner) 0%, var(--hero-outer) 74%);
-  transition: background 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: #13281b;
   user-select: none;
   touch-action: pan-y;
   cursor: grab;
@@ -233,6 +233,42 @@ main,
 
 .flavor-hero.is-dragging {
   cursor: grabbing;
+}
+
+.flavor-bg-stack {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.flavor-bg-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  will-change: opacity;
+  transition: opacity 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.flavor-bg-layer.is-active {
+  opacity: 1;
+}
+
+.flavor-bg-layer[data-bg="matcha"] {
+  background: radial-gradient(circle at 60% 48%, #2b5c3d 0%, #13281b 74%);
+}
+
+.flavor-bg-layer[data-bg="caramel"] {
+  background: radial-gradient(circle at 60% 48%, #8e5225 0%, #301606 74%);
+}
+
+.flavor-bg-layer[data-bg="berry"] {
+  background: radial-gradient(circle at 60% 48%, #5c3173 0%, #1b0b26 74%);
+}
+
+.flavor-bg-layer[data-bg="citrus"] {
+  background: radial-gradient(circle at 60% 48%, #a86b14 0%, #3e2203 74%);
 }
 
 .flavor-hero[data-flavor="caramel"] {
@@ -270,11 +306,8 @@ main,
   display: flex;
   width: 100%;
   will-change: transform;
-  transition: transform 740ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.flavor-watermark-track.is-dragging-live {
-  transition: none;
+  backface-visibility: hidden;
+  transform: translate3d(-100%, 0, 0);
 }
 
 .flavor-watermark-word {
@@ -297,80 +330,77 @@ main,
   inset: 0;
   pointer-events: none;
   z-index: 4;
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .botanical {
   position: absolute;
   border-radius: 75% 18% 75% 18%;
-  background: radial-gradient(circle at 30% 30%, #76b852, #225429);
-  opacity: 0.72;
-  transition: background 600ms ease, transform 600ms ease, border-radius 600ms ease;
+  background: radial-gradient(circle at 32% 32%, rgba(118, 184, 82, 0.78) 0%, rgba(34, 84, 41, 0.52) 55%, rgba(34, 84, 41, 0) 82%);
+  opacity: 0.68;
+  will-change: transform;
   animation: botanicalSway 7s ease-in-out infinite;
 }
 
 .flavor-hero[data-flavor="caramel"] .botanical {
   border-radius: 50% 42% 48% 45%;
-  background: radial-gradient(circle at 32% 30%, #b37336, #3d1d08);
+  background: radial-gradient(circle at 32% 30%, rgba(179, 115, 54, 0.78) 0%, rgba(61, 29, 8, 0.52) 55%, rgba(61, 29, 8, 0) 82%);
 }
 
 .flavor-hero[data-flavor="berry"] .botanical {
   border-radius: 50%;
-  background: radial-gradient(circle at 30% 28%, #9b7ede, #2d144d);
+  background: radial-gradient(circle at 30% 28%, rgba(155, 126, 222, 0.78) 0%, rgba(45, 20, 77, 0.52) 55%, rgba(45, 20, 77, 0) 82%);
 }
 
 .flavor-hero[data-flavor="citrus"] .botanical {
   border-radius: 65% 25% 65% 25%;
-  background: radial-gradient(circle at 30% 28%, #ffcb47, #9e5a08);
+  background: radial-gradient(circle at 30% 28%, rgba(255, 203, 71, 0.78) 0%, rgba(158, 90, 8, 0.52) 55%, rgba(158, 90, 8, 0) 82%);
 }
 
 .botanical-bl {
-  width: 115px;
-  height: 76px;
+  width: 124px;
+  height: 82px;
   bottom: 4%;
   left: -16px;
-  filter: blur(3.2px);
-  transform: rotate(24deg);
+  rotate: 24deg;
 }
 
 .botanical-tr {
-  width: 68px;
-  height: 46px;
+  width: 72px;
+  height: 48px;
   top: 14%;
   right: 3%;
-  filter: blur(1.4px);
-  transform: rotate(-32deg);
+  rotate: -32deg;
   animation-delay: -2.1s;
 }
 
 .botanical-tl {
-  width: 44px;
-  height: 30px;
+  width: 48px;
+  height: 34px;
   top: 22%;
   left: 36%;
-  filter: blur(1.8px);
   opacity: 0.45;
-  transform: rotate(15deg);
+  rotate: 15deg;
   animation-delay: -3.5s;
 }
 
 .botanical-br {
-  width: 92px;
-  height: 62px;
+  width: 98px;
+  height: 66px;
   bottom: 6%;
   right: -12px;
-  filter: blur(3px);
-  transform: rotate(-18deg);
+  rotate: -18deg;
   animation-delay: -4.6s;
 }
 
 @keyframes botanicalSway {
   0%,
   100% {
-    margin-top: 0;
+    transform: translate3d(0, 0, 0);
   }
   50% {
-    margin-top: -12px;
+    transform: translate3d(0, -12px, 0);
   }
 }
 
@@ -384,38 +414,45 @@ main,
   gap: clamp(1.5rem, 4vw, 3rem);
 }
 
+.flavor-info {
+  position: relative;
+  z-index: 6;
+  contain: layout style;
+}
+
 .flavor-info > * {
-  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 260ms ease;
+  will-change: transform, opacity;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
 }
 
 .flavor-info.is-switching-next > * {
   opacity: 0;
-  transform: translateX(-28px);
+  transform: translate3d(-20px, 0, 0);
 }
 
 .flavor-info.is-switching-prev > * {
   opacity: 0;
-  transform: translateX(28px);
+  transform: translate3d(20px, 0, 0);
 }
 
 .flavor-info > *:nth-child(2) {
-  transition-delay: 25ms;
+  transition-delay: 14ms;
 }
 
 .flavor-info > *:nth-child(3) {
-  transition-delay: 45ms;
+  transition-delay: 28ms;
 }
 
 .flavor-info > *:nth-child(4) {
-  transition-delay: 65ms;
+  transition-delay: 42ms;
 }
 
 .flavor-info > *:nth-child(5) {
-  transition-delay: 85ms;
+  transition-delay: 54ms;
 }
 
 .flavor-info > *:nth-child(6) {
-  transition-delay: 105ms;
+  transition-delay: 66ms;
 }
 
 .flavor-eyebrow {
@@ -535,13 +572,13 @@ main,
   position: absolute;
   left: 50%;
   top: 50%;
-  transform: translate(-50%, -50%);
-  width: min(92%, 520px);
+  transform: translate3d(-50%, -50%, 0);
+  width: min(98%, 560px);
   aspect-ratio: 1 / 1;
   border-radius: 50%;
-  background: radial-gradient(circle, var(--hero-particle) 0%, rgba(255, 255, 255, 0) 68%);
-  filter: blur(28px);
-  opacity: 0.36;
+  background: radial-gradient(circle, var(--hero-particle) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0) 70%);
+  opacity: 0.42;
+  will-change: transform, opacity;
   pointer-events: none;
   animation: glowPulse 5.4s ease-in-out infinite;
 }
@@ -558,7 +595,7 @@ main,
   border-radius: 50%;
   background: var(--hero-accent);
   opacity: 0.45;
-  filter: blur(0.4px);
+  will-change: transform;
   animation: particleFloat 6s ease-in-out infinite;
 }
 
@@ -603,53 +640,58 @@ main,
   animation-delay: -5.1s;
 }
 
-/* Continuous Multi-Slide Horizontal Track (Exact Video Carousel Mechanics) */
+/* Continuous Multi-Slide Horizontal Track (Driven by 60/120fps rAF Spring Engine) */
 .flavor-stage-track {
   position: relative;
   z-index: 2;
   display: flex;
   width: 100%;
   will-change: transform;
-  transition: transform 740ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.flavor-stage-track.is-dragging-live {
-  transition: none;
+  backface-visibility: hidden;
+  transform: translate3d(-100%, 0, 0);
 }
 
 .flavor-stage-slide {
+  position: relative;
   flex: 0 0 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transform: scale(0.86) rotate(7deg);
-  opacity: 0;
-  transition: transform 740ms cubic-bezier(0.16, 1, 0.3, 1), opacity 360ms ease;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+  pointer-events: none;
 }
 
-.flavor-stage-track.is-animating .flavor-stage-slide,
-.flavor-stage-track.is-dragging-live .flavor-stage-slide {
-  opacity: 0.72;
+.flavor-cup-shadow {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  width: min(74%, 380px);
+  height: 54px;
+  transform: translate3d(-50%, 0, 0);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.44) 0%, rgba(0, 0, 0, 0.16) 46%, rgba(0, 0, 0, 0) 74%);
+  pointer-events: none;
 }
 
-.flavor-stage-slide.is-active,
-.flavor-stage-track.is-animating .flavor-stage-slide.is-active,
-.flavor-stage-track.is-dragging-live .flavor-stage-slide.is-active {
-  transform: scale(1) rotate(0deg);
-  opacity: 1;
-}
-
-.flavor-stage-slide.is-active .flavor-hero-img {
-  animation: cupFloat 5.2s ease-in-out infinite;
+.flavor-parallax-wrap {
+  width: min(100%, 580px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .flavor-hero-img {
-  width: min(100%, 580px);
+  width: 100%;
   aspect-ratio: 1 / 1;
   object-fit: contain;
-  filter: drop-shadow(0 28px 42px rgba(0, 0, 0, 0.42));
   will-change: transform;
+  backface-visibility: hidden;
   pointer-events: none;
+  animation: cupFloat 5.4s ease-in-out infinite;
 }
 
 @keyframes cupFloat {
@@ -705,6 +747,7 @@ main,
   letter-spacing: 0.03em;
   line-height: 1;
   text-transform: uppercase;
+  will-change: transform;
   animation: marqueeScroll 24s linear infinite;
 }
 
@@ -724,10 +767,10 @@ main,
 
 @keyframes marqueeScroll {
   from {
-    transform: translateX(0);
+    transform: translate3d(0, 0, 0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translate3d(-50%, 0, 0);
   }
 }
 
@@ -2721,7 +2764,7 @@ body.is-quiet-mode .tasting-banner {
     min-height: 250px;
   }
 
-  .flavor-hero-img {
+  .flavor-parallax-wrap {
     width: min(76vw, 300px);
   }
 
