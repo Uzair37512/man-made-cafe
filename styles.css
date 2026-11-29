@@ -1834,6 +1834,10 @@ body.is-quiet-mode .tasting-banner {
   gap: 0.85rem;
 }
 
+.cart-items-list[hidden] {
+  display: none;
+}
+
 .cart-empty-msg {
   margin: 2rem 0;
   text-align: center;
