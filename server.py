@@ -11,12 +11,13 @@ import gzip
 import json
 import mimetypes
 import os
+from pathlib import Path
+import posixpath
+import re
 import smtplib
 from email.message import EmailMessage
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
-import posixpath
 from urllib.parse import unquote, urlparse
 
 mimetypes.add_type("image/webp", ".webp")
@@ -25,8 +26,16 @@ BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = Path(os.environ.get("DATA_DIR", str(BASE_DIR)))
 RESERVATIONS_FILE = DATA_DIR / "reservations.json"
 ORDERS_FILE = DATA_DIR / "orders.json"
+NEWSLETTER_FILE = DATA_DIR / "newsletter.json"
 ENV_FILE = BASE_DIR / ".env"
 OWNER_EMAIL = "mduzairkhan07860@gmail.com"
+EMAIL_RE = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]{2,}$")
+FAVICON_SVG = (
+    b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">'
+    b'<circle cx="12" cy="12" r="10" fill="#13281b" stroke="#c5e3a8" stroke-width="1.5"/>'
+    b'<path d="M8.5 13.5C8.5 10.5 10.5 8 15 7.5C14.5 12 12 14.5 8.5 13.5Z" stroke="#faf7f2" stroke-width="1.5" stroke-linejoin="round"/>'
+    b'<path d="M8.5 13.5L7 16.5" stroke="#faf7f2" stroke-width="1.5" stroke-linecap="round"/></svg>'
+)
 
 
 def load_dotenv(path: Path = ENV_FILE) -> None:
@@ -47,7 +56,24 @@ def load_dotenv(path: Path = ENV_FILE) -> None:
 load_dotenv()
 HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8090"))
-PUBLIC_STATIC_PATHS = {"/", "/index.html", "/styles.css", "/script.js"}
+PUBLIC_STATIC_PATHS = {
+    "/",
+    "/index.html",
+    "/styles.css",
+    "/script.js",
+    "/v1",
+    "/v1/",
+    "/v1/index.html",
+    "/v1/styles.css",
+    "/v1/script.js",
+}
+
+
+def is_valid_phone(phone: str) -> bool:
+    digits = re.sub(r"\D", "", phone)
+    if digits.startswith("91") and len(digits) == 12:
+        digits = digits[2:]
+    return len(digits) == 10 and len(set(digits)) > 2
 
 
 def is_allowed_static_path(url_path: str) -> bool:
@@ -229,6 +255,9 @@ class CafeHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/healthz":
             self._send_json(HTTPStatus.OK, {"status": "ok"})
             return
+        if parsed.path == "/favicon.ico":
+            self._send_bytes(HTTPStatus.OK, "image/svg+xml", FAVICON_SVG, "public, max-age=604800")
+            return
         if parsed.path == "/api/reservations":
             self._send_json(HTTPStatus.OK, load_json_list(RESERVATIONS_FILE))
             return
@@ -244,6 +273,11 @@ class CafeHandler(SimpleHTTPRequestHandler):
             "/index.html": ("index.html", "text/html; charset=utf-8", "no-cache, must-revalidate"),
             "/styles.css": ("styles.css", "text/css; charset=utf-8", "public, max-age=86400"),
             "/script.js": ("script.js", "application/javascript; charset=utf-8", "public, max-age=86400"),
+            "/v1": ("v1/index.html", "text/html; charset=utf-8", "no-cache, must-revalidate"),
+            "/v1/": ("v1/index.html", "text/html; charset=utf-8", "no-cache, must-revalidate"),
+            "/v1/index.html": ("v1/index.html", "text/html; charset=utf-8", "no-cache, must-revalidate"),
+            "/v1/styles.css": ("v1/styles.css", "text/css; charset=utf-8", "public, max-age=86400"),
+            "/v1/script.js": ("v1/script.js", "application/javascript; charset=utf-8", "public, max-age=86400"),
         }
         if parsed.path in gzip_map:
             fname, ctype, cache_ctl = gzip_map[parsed.path]
@@ -267,8 +301,24 @@ class CafeHandler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/orders":
             self._handle_create_order(body)
             return
+        if parsed.path == "/api/newsletter":
+            self._handle_newsletter(body)
+            return
 
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+
+    def _handle_newsletter(self, body: dict) -> None:
+        email = str(body.get("email", "")).strip().lower()
+        if not EMAIL_RE.match(email):
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Please enter a valid email address (e.g. name@example.com)."})
+            return
+        subscribers = load_json_list(NEWSLETTER_FILE)
+        if any(s.get("email") == email for s in subscribers):
+            self._send_json(HTTPStatus.OK, {"subscribed": True, "alreadySubscribed": True})
+            return
+        subscribers.append({"email": email})
+        save_json_list(NEWSLETTER_FILE, subscribers)
+        self._send_json(HTTPStatus.CREATED, {"subscribed": True, "alreadySubscribed": False})
 
     def _handle_create_reservation(self, body: dict) -> None:
         required = ("name", "email", "phone", "date", "time", "guests", "tableId", "tableLabel")
@@ -276,6 +326,12 @@ class CafeHandler(SimpleHTTPRequestHandler):
             self._send_json(
                 HTTPStatus.BAD_REQUEST,
                 {"error": "Name, confirmation email, phone number, date, time, and table are all required."},
+            )
+            return
+        if not EMAIL_RE.match(str(body["email"]).strip()) or not is_valid_phone(str(body["phone"])):
+            self._send_json(
+                HTTPStatus.BAD_REQUEST,
+                {"error": "Please enter a valid confirmation email and 10-digit mobile number."},
             )
             return
 
@@ -327,6 +383,19 @@ class CafeHandler(SimpleHTTPRequestHandler):
                 {"error": "Name, phone number, confirmation email, and at least one item are required."},
             )
             return
+        if not EMAIL_RE.match(str(body["email"]).strip()) or not is_valid_phone(str(body["phone"])):
+            self._send_json(
+                HTTPStatus.BAD_REQUEST,
+                {"error": "Please enter a valid confirmation email and 10-digit phone number."},
+            )
+            return
+        try:
+            total = int(body.get("total", 0))
+        except (TypeError, ValueError):
+            total = 0
+        if total <= 0:
+            self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Order total must be positive."})
+            return
 
         order = {
             "id": str(body.get("id") or ""),
@@ -335,7 +404,7 @@ class CafeHandler(SimpleHTTPRequestHandler):
             "phone": str(body["phone"]).strip(),
             "paymentMethod": str(body.get("paymentMethod") or "Pay at Café").strip(),
             "items": [str(line) for line in items],
-            "total": int(body.get("total", 0)),
+            "total": total,
             "notes": str(body.get("notes", "")).strip(),
         }
         orders = load_json_list(ORDERS_FILE)

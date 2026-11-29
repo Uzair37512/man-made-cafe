@@ -4,8 +4,8 @@ const MENU_ITEMS = [
     name: "Classic Espresso",
     category: "espresso",
     type: "coffee",
-    priceValue: 140,
-    price: "₹140",
+    priceValue: 90,
+    price: "₹90",
     badge: null,
     badgeTone: "default",
     image: "assets/menu-espresso.webp",
@@ -16,34 +16,34 @@ const MENU_ITEMS = [
     name: "Cappuccino",
     category: "espresso",
     type: "coffee",
-    priceValue: 190,
-    price: "₹190",
-    badge: "House Favorite",
+    priceValue: 120,
+    price: "₹120",
+    badge: "Contains Dairy",
     badgeTone: "default",
     image: "assets/hero-latte.webp",
-    description: "Double espresso balanced with steamed milk and a thick, velvety microfoam crown."
+    description: "Double espresso balanced with steamed milk and velvety microfoam (oat milk option available)."
   },
   {
     id: "cafe-latte",
     name: "Cafe Latte",
     category: "espresso",
     type: "coffee",
-    priceValue: 200,
-    price: "₹200",
-    badge: null,
+    priceValue: 130,
+    price: "₹130",
+    badge: "Contains Dairy",
     badgeTone: "default",
     image: "assets/hero-latte.webp",
-    description: "Smooth house espresso folded into silky steamed milk — available hot or over ice."
+    description: "Smooth house espresso folded into steamed milk — available hot or over ice."
   },
   {
     id: "americano",
     name: "Americano",
     category: "espresso",
     type: "coffee",
-    priceValue: 160,
-    price: "₹160",
-    badge: null,
-    badgeTone: "default",
+    priceValue: 100,
+    price: "₹100",
+    badge: "Plant-Based",
+    badgeTone: "sage",
     image: "assets/menu-espresso.webp",
     description: "Double shot of espresso lengthened with hot filtered water for a clean, crisp finish."
   },
@@ -52,228 +52,228 @@ const MENU_ITEMS = [
     name: "Flat White",
     category: "espresso",
     type: "coffee",
-    priceValue: 200,
-    price: "₹200",
-    badge: null,
+    priceValue: 130,
+    price: "₹130",
+    badge: "Contains Dairy",
     badgeTone: "default",
     image: "assets/hero-latte.webp",
-    description: "18g house espresso pulled over fine, glossy microfoam with rich cocoa notes."
+    description: "House double espresso pulled over fine microfoam with toasted cocoa notes."
   },
   {
     id: "pour-over-v60",
     name: "Pour-Over V60",
     category: "espresso",
     type: "coffee",
-    priceValue: 220,
-    price: "₹220",
-    badge: "Seasonal",
-    badgeTone: "default",
+    priceValue: 140,
+    price: "₹140",
+    badge: "Plant-Based",
+    badgeTone: "sage",
     image: "assets/menu-pourover.webp",
-    description: "Hand-brewed single-origin filter coffee with bright notes of peach, bergamot, and honey."
+    description: "Hand-brewed black filter coffee with crisp, clean aromatics and no milk."
   },
   {
     id: "iced-caramel-latte",
     name: "Caramel Cloud Latte",
     category: "signature",
     type: "coffee",
-    priceValue: 230,
-    price: "₹230",
-    badge: "House Favorite",
+    priceValue: 150,
+    price: "₹150",
+    badge: "Contains Dairy",
     badgeTone: "default",
     image: "assets/hero-caramel.webp",
-    description: "Chilled single-origin espresso shaken with salted caramel, crystal ice, and whipped cream."
+    description: "Chilled espresso shaken with house salted caramel, ice, milk, and dairy whipped cream."
   },
   {
     id: "classic-cold-brew",
     name: "Classic Cold Brew",
     category: "signature",
     type: "coffee",
-    priceValue: 210,
-    price: "₹210",
-    badge: null,
-    badgeTone: "default",
+    priceValue: 130,
+    price: "₹130",
+    badge: "Plant-Based",
+    badgeTone: "sage",
     image: "assets/menu-iced-coffee.webp",
-    description: "18-hour slow-steeped coffee served over ice — smooth, crisp, and naturally sweet."
+    description: "Slow-steeped black cold coffee served over ice — smooth and refreshing."
   },
   {
     id: "hazelnut-mocha",
     name: "Hazelnut Mocha",
     category: "signature",
     type: "coffee",
-    priceValue: 240,
-    price: "₹240",
-    badge: "Signature",
+    priceValue: 150,
+    price: "₹150",
+    badge: "Tree Nuts · Dairy",
     badgeTone: "default",
     image: "assets/hero-latte.webp",
-    description: "Melted dark chocolate whisked into double espresso with roasted hazelnut and steamed milk."
+    description: "Dark cocoa whisked into espresso with roasted hazelnut syrup and steamed milk."
   },
   {
     id: "ceremonial-matcha",
     name: "Matcha Ritual Latte",
     category: "signature",
     type: "tea",
-    priceValue: 250,
-    price: "₹250",
-    badge: "Plant-Based",
-    badgeTone: "sage",
+    priceValue: 160,
+    price: "₹160",
+    badge: "Contains Dairy",
+    badgeTone: "default",
     image: "assets/hero-matcha.webp",
-    description: "First-harvest Kyoto matcha hand-whisked over ice with oat milk and soft cream foam."
+    description: "Chilled green matcha whisked over ice with oat milk and dairy sweet cream foam (request foam-free for vegan)."
   },
   {
     id: "berry-dream-latte",
     name: "Berry Dream Latte",
     category: "signature",
     type: "tea",
-    priceValue: 240,
-    price: "₹240",
-    badge: "Seasonal",
+    priceValue: 160,
+    price: "₹160",
+    badge: "Contains Dairy",
     badgeTone: "default",
     image: "assets/hero-berry.webp",
-    description: "Wild blueberry and lavender cream reduction swirled with chilled milk and whipped foam."
+    description: "Wild blueberry and lavender reduction swirled with chilled milk and whipped cream foam."
   },
   {
     id: "citrus-escape-brew",
     name: "Citrus Escape Brew",
     category: "signature",
     type: "coffee",
-    priceValue: 220,
-    price: "₹220",
-    badge: "Refreshing",
+    priceValue: 140,
+    price: "₹140",
+    badge: "Plant-Based",
     badgeTone: "sage",
     image: "assets/hero-citrus.webp",
-    description: "Bright golden mango and yuzu citrus layered over crisp cold brew tonic and mint."
+    description: "Chilled coffee brew layered with mango nectar, citrus zest, and fresh mint."
   },
   {
     id: "spiced-masala-chai",
     name: "Spiced Masala Chai",
     category: "signature",
     type: "tea",
-    priceValue: 150,
-    price: "₹150",
-    badge: "House Favorite",
+    priceValue: 70,
+    price: "₹70",
+    badge: "Contains Dairy",
     badgeTone: "default",
     image: "assets/menu-pourover.webp",
-    description: "Assam black tea simmered with crushed green cardamom, ginger, and cinnamon."
+    description: "Assam black tea simmered with crushed green cardamom, ginger, and milk."
   },
   {
     id: "darjeeling-first-flush",
-    name: "Darjeeling First Flush Tea",
+    name: "Darjeeling Leaf Tea",
     category: "signature",
     type: "tea",
-    priceValue: 170,
-    price: "₹170",
-    badge: "Light & Floral",
+    priceValue: 90,
+    price: "₹90",
+    badge: "Plant-Based",
     badgeTone: "sage",
     image: "assets/menu-pourover.webp",
-    description: "Whole-leaf Himalayan spring harvest brewed loose-leaf in a glass pot."
+    description: "Whole-leaf Himalayan black tea brewed fresh without milk."
   },
   {
     id: "butter-croissant",
     name: "Classic Butter Croissant",
     category: "pastry",
     type: "pastry",
-    priceValue: 180,
-    price: "₹180",
-    badge: "Baked Fresh",
+    priceValue: 110,
+    price: "₹110",
+    badge: "Gluten · Dairy",
     badgeTone: "default",
     image: "assets/hero-latte.webp",
-    description: "Flaky, golden pastry laminated with cultured butter and crisp caramelized layers."
+    description: "Warm flaky croissant pastry baked daily with butter (contains wheat & dairy)."
   },
   {
     id: "pain-au-chocolat",
     name: "Pain au Chocolat",
     category: "pastry",
     type: "pastry",
-    priceValue: 210,
-    price: "₹210",
-    badge: "House Favorite",
+    priceValue: 130,
+    price: "₹130",
+    badge: "Gluten · Dairy",
     badgeTone: "default",
     image: "assets/pastries-spread.webp",
-    description: "Warm, flaky croissant pastry folded around two batons of rich dark chocolate."
+    description: "Flaky butter pastry folded around dark chocolate batons (may contain traces of nuts)."
   },
   {
     id: "almond-croissant",
     name: "Almond Croissant",
     category: "pastry",
     type: "pastry",
-    priceValue: 230,
-    price: "₹230",
-    badge: "Signature",
+    priceValue: 150,
+    price: "₹150",
+    badge: "Tree Nuts · Dairy",
     badgeTone: "default",
     image: "assets/pastries-spread.webp",
-    description: "Twice-baked butter croissant filled with almond frangipane and topped with toasted almonds."
+    description: "Filled with toasted almond cream and topped with sliced almonds (contains tree nuts, wheat & dairy)."
   },
   {
     id: "cinnamon-roll",
     name: "Cinnamon Roll",
     category: "pastry",
     type: "pastry",
-    priceValue: 190,
-    price: "₹190",
-    badge: null,
+    priceValue: 120,
+    price: "₹120",
+    badge: "Gluten · Dairy",
     badgeTone: "default",
     image: "assets/pastries-spread.webp",
-    description: "Soft swirled brioche spiced with Ceylon cinnamon and finished with vanilla glaze."
+    description: "Warm cinnamon-spiced brioche roll topped with sweet vanilla icing."
   },
   {
     id: "blueberry-muffin",
-    name: "Blueberry Streusel Muffin",
+    name: "Blueberry Muffin",
     category: "pastry",
     type: "pastry",
-    priceValue: 170,
-    price: "₹170",
-    badge: null,
+    priceValue: 110,
+    price: "₹110",
+    badge: "Egg · Dairy",
     badgeTone: "default",
     image: "assets/pastries-spread.webp",
-    description: "Tender bakery muffin studded with blueberries and topped with brown-sugar crumble."
+    description: "Soft baked blueberry muffin finished with golden brown-sugar crumble."
   },
   {
     id: "avocado-sourdough-toast",
     name: "Avocado & Sourdough Toast",
     category: "plates",
     type: "bites",
-    priceValue: 290,
-    price: "₹290",
-    badge: "Vegetarian",
+    priceValue: 180,
+    price: "₹180",
+    badge: "Plant-Based",
     badgeTone: "sage",
     image: "assets/menu-avocado-toast.webp",
-    description: "Smashed avocado with chilli flakes, lemon, and toasted seeds on country sourdough."
+    description: "Smashed avocado with chilli flakes, lemon, and sesame seeds on country sourdough."
   },
   {
     id: "pesto-mozzarella-sandwich",
     name: "Grilled Pesto & Mozzarella Sandwich",
     category: "plates",
     type: "bites",
-    priceValue: 310,
-    price: "₹310",
-    badge: "House Favorite",
+    priceValue: 190,
+    price: "₹190",
+    badge: "Dairy · Nuts",
     badgeTone: "default",
     image: "assets/menu-sandwich.webp",
-    description: "Fresh basil pesto, melted mozzarella, and roasted tomatoes pressed on warm focaccia."
+    description: "Basil-nut pesto, melted mozzarella, and tomatoes pressed on warm bread (contains dairy & nuts)."
   },
   {
     id: "classic-club-sandwich",
-    name: "Classic Club Sandwich",
+    name: "Classic Veg Club Sandwich",
     category: "plates",
     type: "bites",
-    priceValue: 280,
-    price: "₹280",
-    badge: null,
-    badgeTone: "default",
+    priceValue: 160,
+    price: "₹160",
+    badge: "Vegetarian · Dairy",
+    badgeTone: "sage",
     image: "assets/menu-sandwich.webp",
-    description: "Three-layered toasted sourdough with herb mayo, crisp greens, aged cheddar, and cucumber."
+    description: "Triple-layered toasted bread with herb mayo, crisp veggies, cucumber, and cheddar."
   },
   {
     id: "egg-cheese-croissant",
     name: "Egg & Cheese Croissant",
     category: "plates",
     type: "bites",
-    priceValue: 290,
-    price: "₹290",
-    badge: null,
+    priceValue: 170,
+    price: "₹170",
+    badge: "Contains Egg & Dairy",
     badgeTone: "default",
     image: "assets/hero-latte.webp",
-    description: "Soft-scrambled herb eggs and melted cheddar tucked inside a warm butter croissant."
+    description: "Soft-scrambled herb eggs and melted cheddar inside a warm butter croissant."
   }
 ];
 
@@ -307,6 +307,58 @@ const TYPE_LABELS = {
   pastry: "Bakery",
   bites: "Café Bite"
 };
+
+function isValidEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
+}
+
+function isValidPhone(phone) {
+  let digits = String(phone || "").replace(/\D/g, "");
+  if (digits.startsWith("91") && digits.length === 12) digits = digits.slice(2);
+  if (digits.length !== 10) return false;
+  return new Set(digits).size > 2;
+}
+
+function isValidLuhn(digits) {
+  if (!/^\d{13,19}$/.test(digits) || /^(\d)\1+$/.test(digits)) return false;
+  let sum = 0;
+  let alt = false;
+  for (let i = digits.length - 1; i >= 0; i--) {
+    let n = parseInt(digits[i], 10);
+    if (alt) {
+      n *= 2;
+      if (n > 9) n -= 9;
+    }
+    sum += n;
+    alt = !alt;
+  }
+  return sum % 10 === 0;
+}
+
+function isValidCardExpiry(mmYy) {
+  const m = /^(\d{2})\/(\d{2})$/.exec(String(mmYy || "").trim());
+  if (!m) return false;
+  const month = Number(m[1]);
+  const year = 2000 + Number(m[2]);
+  if (month < 1 || month > 12) return false;
+  const now = new Date();
+  return year > now.getFullYear() || (year === now.getFullYear() && month >= now.getMonth() + 1);
+}
+
+function isValidUpiOrUtr(val) {
+  const s = String(val || "").trim();
+  return /^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(s) || /^\d{12}$/.test(s);
+}
+
+async function fetchWithTimeout(url, options, ms = 3500) {
+  const ctrl = new AbortController();
+  const id = window.setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } finally {
+    window.clearTimeout(id);
+  }
+}
 
 function loadCart() {
   try {
@@ -839,7 +891,7 @@ function initReservationSystem() {
 
     emailStatusEl.textContent = `Sending reservation details to ${OWNER_EMAIL}...`;
     try {
-      const response = await fetch(FORMSUBMIT_AJAX_URL, {
+      const response = await fetchWithTimeout(FORMSUBMIT_AJAX_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -885,13 +937,22 @@ function initReservationSystem() {
       const tableId = String(data.get("tableId") || "").trim();
       const notes = String(data.get("notes") || "").trim();
 
-      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      const phoneDigits = phone.replace(/\D/g, "");
+      const emailValid = isValidEmail(email);
+      const phoneValid = isValidPhone(phone);
 
-      if (!name || !emailValid || phoneDigits.length < 10 || !date) {
+      if (!name || name.length < 2 || !emailValid || !phoneValid || !date) {
         if (errorEl) {
           errorEl.textContent =
-            "Please enter your full name, a valid confirmation email, a valid phone number (at least 10 digits), and your preferred date.";
+            "Please enter your full name, a valid email (e.g. name@example.com), a valid 10-digit mobile number, and date.";
+          errorEl.hidden = false;
+        }
+        return;
+      }
+
+      const todayStr = dateInput ? dateInput.min : "";
+      if (todayStr && date < todayStr) {
+        if (errorEl) {
+          errorEl.textContent = "Please choose today or an upcoming date for your reservation.";
           errorEl.hidden = false;
         }
         return;
@@ -980,6 +1041,7 @@ function initReservationSystem() {
         if (dateInput) dateInput.value = previousDate || dateInput.min;
         if (timeSelect && previousTime) timeSelect.value = previousTime;
         if (errorEl) errorEl.hidden = true;
+        if (submitBtn) submitBtn.disabled = false;
         confirmationEl.hidden = true;
         form.hidden = false;
         renderTablePicker();
@@ -1069,15 +1131,37 @@ function initNewsletterForm() {
   const statusEl = document.getElementById("newsletter-status");
   if (!form || !emailInput || !statusEl) return;
 
-  form.addEventListener("submit", (event) => {
+  form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const email = emailInput.value.trim();
-    if (!email || !email.includes("@")) {
-      statusEl.textContent = "Please enter a valid email address.";
+    if (!isValidEmail(email)) {
+      statusEl.textContent = "Please enter a complete email address (e.g. name@example.com).";
       return;
     }
-    statusEl.textContent = "You’re on the list — look out for our next morning letter.";
-    form.reset();
+
+    statusEl.textContent = "Saving your subscription...";
+    try {
+      const res = await fetchWithTimeout(
+        "/api/newsletter",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ email })
+        },
+        4000
+      );
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        statusEl.textContent = data.error || "Please enter a valid email address.";
+        return;
+      }
+      statusEl.textContent = data.alreadySubscribed
+        ? `${email} is already subscribed to café updates.`
+        : `Subscribed ${email} — thanks for joining Man-Made Cafe updates.`;
+      form.reset();
+    } catch {
+      statusEl.textContent = "Could not reach the server right now. Nothing was saved — please try again later.";
+    }
   });
 }
 
@@ -1174,9 +1258,11 @@ function initCartSystem() {
     if (subtotalEl) subtotalEl.textContent = `₹${totalAmount}`;
 
     if (itemsListEl) {
+      const showingConfirmation = orderConfirmEl && !orderConfirmEl.hidden;
+      itemsListEl.hidden = Boolean(showingConfirmation);
       if (entries.length === 0) {
         itemsListEl.innerHTML =
-          '<li class="cart-empty-msg">Your cart is empty. Add coffee, tea, or croissants from the menu.</li>';
+          '<li class="cart-empty-msg">Your cart is empty. Add coffee, tea, or pastries from the menu.</li>';
       } else {
         itemsListEl.innerHTML = entries
           .map(
@@ -1304,12 +1390,12 @@ function initCartSystem() {
       const cardExpiry = String(data.get("cardExpiry") || "").trim();
       const cardCvvRaw = String(data.get("cardCvv") || "").replace(/\D/g, "");
 
-      const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-      const phoneDigits = phone.replace(/\D/g, "");
+      const emailValid = isValidEmail(email);
+      const phoneValid = isValidPhone(phone);
 
-      if (!name || phoneDigits.length < 10 || !emailValid) {
+      if (!name || name.length < 2 || !phoneValid || !emailValid) {
         if (errorEl) {
-          errorEl.textContent = "Please enter your name, a 10+ digit phone number, and a valid confirmation email.";
+          errorEl.textContent = "Please enter your full name, a valid 10-digit mobile number, and a valid confirmation email.";
           errorEl.hidden = false;
         }
         return;
@@ -1317,24 +1403,25 @@ function initCartSystem() {
 
       let paymentLabel = "Pay at Café (Cash / UPI on Pickup)";
       if (paymentMethod === "upi") {
-        const upiDigits = upiRef.replace(/\D/g, "");
-        if (!upiRef.includes("@") && upiDigits.length < 10) {
+        if (!isValidUpiOrUtr(upiRef)) {
           if (errorEl) {
-            errorEl.textContent = "Please enter your UPI ID (e.g. name@okicici) or UPI transaction reference.";
+            errorEl.textContent = "Please enter a valid UPI ID (e.g. name@okicici) or a 12-digit UTR number.";
             errorEl.hidden = false;
           }
           return;
         }
         paymentLabel = `UPI (${upiRef})`;
       } else if (paymentMethod === "card") {
-        if (cardNumberRaw.length < 13 || !/^\d{2}\/\d{2}$/.test(cardExpiry) || cardCvvRaw.length < 3) {
+        const cvvZero = /^0+$/.test(cardCvvRaw);
+        if (!isValidLuhn(cardNumberRaw) || !isValidCardExpiry(cardExpiry) || cardCvvRaw.length < 3 || cvvZero) {
           if (errorEl) {
-            errorEl.textContent = "Please enter a valid card number, MM/YY expiry, and 3-4 digit CVV.";
+            errorEl.textContent =
+              "Please enter a valid Luhn-verified card number, non-expired MM/YY expiry, and non-zero 3–4 digit CVV.";
             errorEl.hidden = false;
           }
           return;
         }
-        paymentLabel = `Card ending •••• ${cardNumberRaw.slice(-4)} (Demo)`;
+        paymentLabel = `Card ending •••• ${cardNumberRaw.slice(-4)} (Demo Only)`;
       }
 
       if (errorEl) errorEl.hidden = true;
@@ -1405,7 +1492,7 @@ function initCartSystem() {
         }
 
         try {
-          const res = await fetch(FORMSUBMIT_AJAX_URL, {
+          const res = await fetchWithTimeout(FORMSUBMIT_AJAX_URL, {
             method: "POST",
             headers: {
               "Content-Type": "application/json",
@@ -1427,12 +1514,12 @@ function initCartSystem() {
           });
           const payload = await res.json().catch(() => ({}));
           if (res.ok && (payload.success === "true" || payload.success === true)) {
-            orderEmailStatusEl.textContent = `Order details mailed to ${OWNER_EMAIL}. Set SMTP_APP_PASSWORD in .env for automatic guest confirmation emails too.`;
+            orderEmailStatusEl.textContent = `Order recorded & mailed to ${OWNER_EMAIL} (${paymentLabel}).`;
           } else {
-            orderEmailStatusEl.textContent = `Order recorded. Add SMTP_APP_PASSWORD in .env for automatic emails, or click "Email Order to Café" below.`;
+            orderEmailStatusEl.textContent = `Order recorded on café server (${paymentLabel}). Use "Email Order to Café" if needed.`;
           }
         } catch {
-          orderEmailStatusEl.textContent = `Order recorded. Add SMTP_APP_PASSWORD in .env for automatic emails, or click "Email Order to Café" below.`;
+          orderEmailStatusEl.textContent = `Order recorded on café server (${paymentLabel}). Use "Email Order to Café" if needed.`;
         }
       }
     });
@@ -1455,12 +1542,12 @@ const FLAVOR_SLIDES = [
     key: "matcha",
     itemId: "ceremonial-matcha",
     watermark: "MATCHA",
-    eyebrow: "ICED CEREMONIAL MATCHA",
+    eyebrow: "ICED MATCHA LATTE",
     title: "Matcha Ritual",
     tagline: "FIND YOUR GREEN MOMENT.",
-    desc: "First-harvest Kyoto ceremonial matcha whisked over ice with silky oat milk, soft cream foam, and crushed cardamom.",
-    price: "₹250",
-    tags: ["Uji Matcha", "Oat Milk", "Soft Cream Cap"],
+    desc: "Ceremonial-style green matcha whisked over ice with chilled oat or regular milk, sweet cream foam (contains dairy), and subtle cardamom.",
+    price: "₹160",
+    tags: ["Matcha", "Oat / Milk", "Contains Dairy"],
     image: "assets/sprite-matcha.webp",
     thumb: "assets/thumb-matcha.webp",
     alt: "Iced Matcha Ritual specialty drink with splashes and floating tea leaves"
@@ -1472,9 +1559,9 @@ const FLAVOR_SLIDES = [
     eyebrow: "SALTED CARAMEL ESPRESSO",
     title: "Caramel Cloud",
     tagline: "WARM ROAST MEETS VELVET CREAM.",
-    desc: "Double-shot single-origin espresso poured over ice with house salted caramel, cold milk ribbons, and whipped cream.",
-    price: "₹230",
-    tags: ["Single-Origin", "Salted Caramel", "Whipped Cream"],
+    desc: "Chilled espresso shaken over ice with house salted caramel, cold milk ribbons, and dairy whipped cream.",
+    price: "₹150",
+    tags: ["Espresso", "Salted Caramel", "Contains Dairy"],
     image: "assets/sprite-caramel.webp",
     thumb: "assets/thumb-caramel.webp",
     alt: "Caramel Cloud iced espresso drink with caramel splashes and ice cubes"
@@ -1486,9 +1573,9 @@ const FLAVOR_SLIDES = [
     eyebrow: "BLUEBERRY LAVENDER CREAM",
     title: "Berry Dream",
     tagline: "DIVE INTO SOMETHING DREAMY.",
-    desc: "Velvety wild blueberry and floral lavender reduction swirled with chilled cream, crushed ice, and airy berry foam.",
-    price: "₹240",
-    tags: ["Blueberry", "Lavender", "Cream Foam"],
+    desc: "Wild blueberry and lavender reduction swirled with chilled milk, ice, and whipped cream foam.",
+    price: "₹160",
+    tags: ["Blueberry", "Lavender", "Contains Dairy"],
     image: "assets/sprite-berry.webp",
     thumb: "assets/thumb-berry.webp",
     alt: "Berry Dream specialty iced latte with berry splashes and ice cubes"
@@ -1500,9 +1587,9 @@ const FLAVOR_SLIDES = [
     eyebrow: "GOLDEN MANGO COLD BREW",
     title: "Citrus Escape",
     tagline: "A BRIGHT TASTE OF PARADISE.",
-    desc: "18-hour slow-steeped cold brew brightened with golden mango nectar, crisp citrus mist, and fresh garden mint.",
-    price: "₹220",
-    tags: ["Cold Brew", "Golden Mango", "Garden Mint"],
+    desc: "Chilled coffee brew brightened with golden mango nectar, crisp citrus zest, and fresh mint.",
+    price: "₹140",
+    tags: ["Cold Brew", "Mango Citrus", "Plant-Based"],
     image: "assets/sprite-citrus.webp",
     thumb: "assets/thumb-citrus.webp",
     alt: "Citrus Escape iced beverage with golden splashes and ice cubes"
@@ -2316,7 +2403,7 @@ function initCoffeeScrollBackground() {
     const cupTilt = (3.2 * Math.sin(p * Math.PI)).toFixed(2);
     const cupScale = (0.98 + 0.08 * easeOutCubic(p)).toFixed(3);
     const cupY = (-14 - 10 * p).toFixed(1);
-    const stageOpacity = isDesktop ? 0.52 : 0.36;
+    const stageOpacity = isDesktop ? 0.42 : 0.16;
 
     stage.style.opacity = stageOpacity.toFixed(3);
     stage.style.transform = `translate(${cupX}, ${cupY}px) scale(${cupScale}) rotate(${cupTilt}deg)`;

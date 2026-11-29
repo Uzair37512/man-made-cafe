@@ -1,6 +1,7 @@
 .env
 reservations.json
 orders.json
+newsletter.json
 __pycache__/
 *.pyc
 .DS_Store
