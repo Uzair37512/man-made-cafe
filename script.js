@@ -1552,9 +1552,11 @@ function initCartSystem() {
           });
           const payload = await res.json().catch(() => ({}));
           if (res.ok && (payload.success === "true" || payload.success === true)) {
-            orderEmailStatusEl.textContent = `Order recorded & mailed to ${OWNER_EMAIL} (${paymentLabel}).`;
+            orderEmailStatusEl.textContent = `Order details mailed to ${OWNER_EMAIL} (${paymentLabel}).`;
+          } else if (payload.message && /activat/i.test(String(payload.message))) {
+            orderEmailStatusEl.textContent = `Order saved, but mail relay awaits activation in ${OWNER_EMAIL}'s inbox (click "Activate Form" from FormSubmit) — or tap "Email Order to Café" below.`;
           } else {
-            orderEmailStatusEl.textContent = `Order recorded on café server (${paymentLabel}). Use "Email Order to Café" if needed.`;
+            orderEmailStatusEl.textContent = `Order recorded on café server (${paymentLabel}). Configure SMTP/Resend or tap "Email Order to Café" below.`;
           }
         } catch {
           orderEmailStatusEl.textContent = `Order recorded on café server (${paymentLabel}). Use "Email Order to Café" if needed.`;

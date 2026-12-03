@@ -18,7 +18,9 @@ import smtplib
 from email.message import EmailMessage
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from urllib.error import HTTPError, URLError
 from urllib.parse import unquote, urlparse
+from urllib.request import Request, urlopen
 
 mimetypes.add_type("image/webp", ".webp")
 
@@ -105,6 +107,54 @@ def save_json_list(path: Path, items: list[dict]) -> None:
     path.write_text(json.dumps(items, indent=2), encoding="utf-8")
 
 
+def _send_via_resend(
+    *,
+    api_key: str,
+    sender: str,
+    to_email: str,
+    reply_to: str,
+    subject: str,
+    text_body: str,
+) -> tuple[bool, str]:
+    payload = json.dumps(
+        {
+            "from": sender,
+            "to": [to_email],
+            "reply_to": reply_to,
+            "subject": subject,
+            "text": text_body,
+        }
+    ).encode("utf-8")
+    req = Request(
+        "https://api.resend.com/emails",
+        data=payload,
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
+            "User-Agent": "Man-Made-Cafe/1.0",
+        },
+        method="POST",
+    )
+    try:
+        with urlopen(req, timeout=12) as resp:
+            return 200 <= resp.status < 300, "sent_via_resend"
+    except HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="ignore")[:180]
+        return False, f"resend_http_{exc.code}: {detail}"
+    except (URLError, Exception) as exc:
+        return False, f"resend_error: {exc}"
+
+
+def get_email_config_status() -> dict[str, bool]:
+    load_dotenv()
+    smtp_password = os.environ.get("SMTP_APP_PASSWORD", "").strip()
+    resend_key = os.environ.get("RESEND_API_KEY", "").strip()
+    return {
+        "smtpConfigured": bool(smtp_password and smtp_password != "your-16-char-app-password"),
+        "resendConfigured": bool(resend_key),
+    }
+
+
 def send_email_pair(
     *,
     owner_subject: str,
@@ -113,8 +163,33 @@ def send_email_pair(
     guest_subject: str,
     guest_body: str,
 ) -> tuple[bool, str]:
-    """Send owner notification and guest confirmation via Gmail SMTP if configured."""
+    """Send owner notification and guest confirmation via Resend HTTPS API or Gmail SMTP."""
     load_dotenv()
+    resend_key = os.environ.get("RESEND_API_KEY", "").strip()
+    if resend_key:
+        sender = os.environ.get("EMAIL_FROM", "").strip() or "Man-Made Cafe <onboarding@resend.dev>"
+        ok1, status1 = _send_via_resend(
+            api_key=resend_key,
+            sender=sender,
+            to_email=OWNER_EMAIL,
+            reply_to=guest_email,
+            subject=owner_subject,
+            text_body=owner_body,
+        )
+        ok2, status2 = _send_via_resend(
+            api_key=resend_key,
+            sender=sender,
+            to_email=guest_email,
+            reply_to=OWNER_EMAIL,
+            subject=guest_subject,
+            text_body=guest_body,
+        )
+        if ok1 and ok2:
+            return True, "sent_via_resend"
+        if ok1 or ok2:
+            return True, f"partial_resend ({status1}; {status2})"
+        return False, f"{status1}; {status2}"
+
     smtp_user = os.environ.get("SMTP_USER", OWNER_EMAIL).strip() or OWNER_EMAIL
     smtp_password = os.environ.get("SMTP_APP_PASSWORD", "").strip()
     if not smtp_password or smtp_password == "your-16-char-app-password":
@@ -135,14 +210,21 @@ def send_email_pair(
     guest_msg.set_content(guest_body)
 
     try:
-        with smtplib.SMTP("smtp.gmail.com", 587, timeout=15) as server:
+        with smtplib.SMTP("smtp.gmail.com", 587, timeout=12) as server:
             server.starttls()
             server.login(smtp_user, smtp_password)
             server.send_message(owner_msg)
             server.send_message(guest_msg)
         return True, "sent_via_smtp"
-    except Exception as exc:
-        return False, f"smtp_error: {exc}"
+    except Exception as starttls_exc:
+        try:
+            with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=12) as server:
+                server.login(smtp_user, smtp_password)
+                server.send_message(owner_msg)
+                server.send_message(guest_msg)
+            return True, "sent_via_smtp_ssl"
+        except Exception as ssl_exc:
+            return False, f"smtp_error: {starttls_exc} | ssl: {ssl_exc}"
 
 
 def send_reservation_emails(booking: dict) -> tuple[bool, str]:
@@ -253,7 +335,8 @@ class CafeHandler(SimpleHTTPRequestHandler):
     def do_GET(self) -> None:
         parsed = urlparse(self.path)
         if parsed.path == "/healthz":
-            self._send_json(HTTPStatus.OK, {"status": "ok"})
+            cfg = get_email_config_status()
+            self._send_json(HTTPStatus.OK, {"status": "ok", **cfg})
             return
         if parsed.path == "/favicon.ico":
             self._send_bytes(HTTPStatus.OK, "image/svg+xml", FAVICON_SVG, "public, max-age=604800")
