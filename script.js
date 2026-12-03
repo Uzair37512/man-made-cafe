@@ -603,19 +603,57 @@ function initMenuFilters(cartApi) {
 function initHeaderEffects() {
   const header = document.querySelector(".site-header");
   const hero = document.getElementById("flavor-hero");
+  const marquee = document.getElementById("flavor-marquee");
   const toggle = document.querySelector(".menu-toggle");
   const drawer = document.getElementById("mobile-drawer");
 
-  const onScroll = () => {
+  let heroBottom = hero ? Math.max(240, hero.offsetHeight - 90) : 480;
+  let lastScrolled = null;
+  let lastPastHero = null;
+  let headerRaf = null;
+
+  const updateHeroBottom = () => {
+    heroBottom = hero ? Math.max(240, hero.offsetHeight - 90) : 480;
+  };
+
+  const applyHeaderScroll = () => {
+    headerRaf = null;
     if (!header) return;
-    const heroBottom = hero ? hero.offsetHeight - 90 : 480;
-    const pastHero = window.scrollY > Math.max(240, heroBottom);
-    header.classList.toggle("is-scrolled", window.scrollY > 12);
-    header.classList.toggle("is-over-light", pastHero);
+    const y = window.scrollY;
+    const isScrolled = y > 12;
+    const pastHero = y > heroBottom;
+    if (isScrolled !== lastScrolled) {
+      header.classList.toggle("is-scrolled", isScrolled);
+      lastScrolled = isScrolled;
+    }
+    if (pastHero !== lastPastHero) {
+      header.classList.toggle("is-over-light", pastHero);
+      lastPastHero = pastHero;
+    }
+  };
+
+  const onScroll = () => {
+    if (!headerRaf) {
+      headerRaf = window.requestAnimationFrame(applyHeaderScroll);
+    }
   };
 
   window.addEventListener("scroll", onScroll, { passive: true });
-  onScroll();
+  window.addEventListener("resize", updateHeroBottom, { passive: true });
+  applyHeaderScroll();
+
+  if ("IntersectionObserver" in window) {
+    const pauseObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          entry.target.classList.toggle("is-offscreen", !entry.isIntersecting);
+        });
+      },
+      { rootMargin: "120px 0px" }
+    );
+    if (hero) pauseObserver.observe(hero);
+    if (marquee) pauseObserver.observe(marquee);
+  }
 
   if (toggle && drawer) {
     toggle.addEventListener("click", () => {
@@ -1769,6 +1807,10 @@ function initFlavorShowcase(cartApi) {
       btn.setAttribute("aria-selected", isCurrent ? "true" : "false");
     });
 
+    stageSlides.forEach((slideEl, vIdx) => {
+      slideEl.classList.toggle("is-active", vIdx === activeIdx + 1);
+    });
+
     stageImgs.forEach((img, vIdx) => {
       if (!img) return;
       if (vIdx === activeIdx + 1) {
@@ -2056,7 +2098,7 @@ function initFlavorShowcase(cartApi) {
 }
 
 function create3DLidRenderer() {
-  const SEGMENTS = 72;
+  const SEGMENTS = 36;
   const LID_PROFILE = [
     { r: 184, y: 0, inner: false, ao: 0.78 },
     { r: 189, y: 5, inner: false, ao: 0.9 },
@@ -2216,9 +2258,13 @@ function create3DLidRenderer() {
 
     ctx.save();
     if (shadowAlpha > 0.01) {
-      ctx.shadowColor = `rgba(30, 18, 10, ${shadowAlpha.toFixed(2)})`;
-      ctx.shadowBlur = 20;
-      ctx.shadowOffsetY = 12;
+      const shGrad = ctx.createRadialGradient(cx, cy + 28 * scale, 10 * scale, cx, cy + 28 * scale, 196 * scale);
+      shGrad.addColorStop(0, `rgba(30, 18, 10, ${(shadowAlpha * 0.95).toFixed(2)})`);
+      shGrad.addColorStop(1, "rgba(30, 18, 10, 0)");
+      ctx.fillStyle = shGrad;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy + 28 * scale, 196 * scale, 64 * scale, rz, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     for (let i = 0; i < quads.length; i++) {
@@ -2240,7 +2286,6 @@ function create3DLidRenderer() {
     const ventNorm = rotatePoint({ x: 0, y: 1, z: 0 }, rx, ry, rz);
     if (ventNorm.z > 0.08) {
       const vp = projectPoint(ventRot, cx, cy, scale);
-      ctx.shadowColor = "transparent";
       ctx.fillStyle = "rgba(22, 13, 9, 0.92)";
       ctx.beginPath();
       ctx.ellipse(vp.px, vp.py, 4.2 * scale, Math.max(1.2, 4.2 * ventNorm.z * scale), rz, 0, Math.PI * 2);
@@ -2284,9 +2329,14 @@ function initCoffeeScrollBackground() {
     };
   });
 
+  let lastCanvasP = -1;
+
   function drawCanvasEffects(p) {
-    if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!ctx || Math.abs(p - lastCanvasP) < 0.0012) return;
+    lastCanvasP = p;
+    const canvasScale = canvas.width / 1024;
+    ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
+    ctx.clearRect(0, 0, 1024, 1024);
 
     // Subtle live steam curls when lid lifts
     const steamFade =
@@ -2369,15 +2419,21 @@ function initCoffeeScrollBackground() {
   let targetP = 0;
   let currentP = 0;
   let rafId = null;
+  let cachedHeroHeight = hero ? hero.offsetHeight : 700;
+  let cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  let cachedIsDesktop = window.innerWidth > 960;
+
+  function refreshScrollLayoutCache() {
+    cachedHeroHeight = hero ? hero.offsetHeight : 700;
+    cachedMaxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    cachedIsDesktop = window.innerWidth > 960;
+  }
 
   function computeScrollMetrics() {
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const heroHeight = hero ? hero.offsetHeight : 700;
-    // Start revealing & animating coffee cup cleanly once scrolling past the full-bleed Hero
-    const startY = Math.max(0, heroHeight * 0.55);
-    const span = Math.max(1, maxScroll - startY);
+    const startY = Math.max(0, cachedHeroHeight * 0.55);
+    const span = Math.max(1, cachedMaxScroll - startY);
     const p = clamp((window.scrollY - startY) / span, 0, 1);
-    const visibility = clamp((window.scrollY - heroHeight * 0.32) / Math.max(120, heroHeight * 0.35), 0, 1);
+    const visibility = clamp((window.scrollY - cachedHeroHeight * 0.32) / Math.max(120, cachedHeroHeight * 0.35), 0, 1);
     return { p, visibility };
   }
 
@@ -2389,26 +2445,28 @@ function initCoffeeScrollBackground() {
 
     const spRaw = clamp((p - 0.1) / 0.72, 0, 1);
     const sp = easeOutCubic(spRaw);
-    const clipTop = (50 * (1 - sp)).toFixed(2);
-    splashClip.style.clipPath = `inset(${clipTop}% 0 0 0)`;
-    splashLayer.style.opacity = spRaw > 0.005 ? "1" : "0";
+    splashLayer.style.opacity = spRaw > 0.005 ? Math.min(1, sp * 1.15).toFixed(3) : "0";
 
-    const splashY = (15 * (1 - sp)).toFixed(2);
+    const splashY = (18 * (1 - sp)).toFixed(2);
     const splashScaleX = (0.74 + 0.32 * sp).toFixed(3);
     const splashScaleY = (0.38 + 0.72 * sp).toFixed(3);
-    splashLayer.style.transform = `translateY(${splashY}%) scale(${splashScaleX}, ${splashScaleY})`;
+    splashLayer.style.transform = `translate3d(0, ${splashY}%, 0) scale(${splashScaleX}, ${splashScaleY})`;
 
-    const isDesktop = window.innerWidth > 960;
-    const cupX = isDesktop ? "18vw" : "0px";
+    const cupX = cachedIsDesktop ? "18vw" : "0px";
     const cupTilt = (3.2 * Math.sin(p * Math.PI)).toFixed(2);
     const cupScale = (0.98 + 0.08 * easeOutCubic(p)).toFixed(3);
     const cupY = (-14 - 10 * p).toFixed(1);
-    const stageOpacity = isDesktop ? 0.42 : 0.16;
+    const stageOpacity = cachedIsDesktop ? 0.42 : 0.16;
 
     stage.style.opacity = stageOpacity.toFixed(3);
-    stage.style.transform = `translate(${cupX}, ${cupY}px) scale(${cupScale}) rotate(${cupTilt}deg)`;
+    stage.style.transform = `translate3d(${cupX}, ${cupY}px, 0) scale(${cupScale}) rotate(${cupTilt}deg)`;
 
     drawCanvasEffects(p);
+  }
+
+  if ("ResizeObserver" in window && document.body) {
+    const bodyObserver = new ResizeObserver(refreshScrollLayoutCache);
+    bodyObserver.observe(document.body);
   }
 
   if (prefersReducedMotion) {
@@ -2445,7 +2503,11 @@ function initCoffeeScrollBackground() {
   }
 
   window.addEventListener("scroll", updateTarget, { passive: true });
-  window.addEventListener("resize", updateTarget, { passive: true });
+  window.addEventListener("resize", () => {
+    refreshScrollLayoutCache();
+    updateTarget();
+  }, { passive: true });
+  refreshScrollLayoutCache();
   const initial = computeScrollMetrics();
   currentP = targetP = initial.p;
   currentVis = targetVis = initial.visibility;
